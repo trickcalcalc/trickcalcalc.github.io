@@ -916,6 +916,17 @@
       word-break: keep-all;
       white-space: pre-line;
     }
+    .stat-range {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 4px;
+      row-gap: 1px;
+    }
+    .stat-range-from,
+    .stat-range-to {
+      white-space: nowrap;
+    }
 
     .cf-period-bar {
       margin-top: 10px;
@@ -4757,6 +4768,10 @@
       };
     }
 
+    function fmtStatRangeHtml(fromText, toText) {
+      return `<span class="stat-range"><span class="stat-range-from">${fromText}</span> <span class="stat-range-to">→ ${toText}</span></span>`;
+    }
+
     function fmtHp(hpMan) {
       if (hpMan === null || hpMan === undefined) return "미수록";
       if (hpMan >= 100000000) return (hpMan / 100000000).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "조";
@@ -6284,11 +6299,11 @@
       $("frTotalHpExact").textContent = `${fmtInt(totalHp)} · 최종 피감 ${st.drMod}`;
       $("frAtkTitle").textContent = `${boss.atkType} 공격력 (바 1 → 6)`;
       $("frBarAtkTh").textContent = `${boss.atkType}공`;
-      $("frAtkRange").textContent = `${fmtKorBig(st.atk[0])} → ${fmtKorBig(st.atk[1])}`;
+      $("frAtkRange").innerHTML = fmtStatRangeHtml(fmtKorBig(st.atk[0]), fmtKorBig(st.atk[1]));
       $("frAtkBonus").textContent = `최종 피증 ${st.dmgMod}`;
-      $("frDefRange").textContent = `물리 ${fmtKorBig(st.pdef[0])} → ${fmtKorBig(st.pdef[1])}`;
-      $("frMdefRange").textContent = `마법 ${fmtKorBig(st.mdef[0])} → ${fmtKorBig(st.mdef[1])}`;
-      $("frCritRange").textContent = `${fmtKorBig(st.crit[0])} → ${fmtKorBig(st.crit[1])}`;
+      $("frDefRange").innerHTML = fmtStatRangeHtml(`물리 ${fmtKorBig(st.pdef[0])}`, fmtKorBig(st.pdef[1]));
+      $("frMdefRange").innerHTML = fmtStatRangeHtml(`마법 ${fmtKorBig(st.mdef[0])}`, fmtKorBig(st.mdef[1]));
+      $("frCritRange").innerHTML = fmtStatRangeHtml(fmtKorBig(st.crit[0]), fmtKorBig(st.crit[1]));
 
       $("frBarSub").textContent = isDeathEst
         ? "2.25배 역산 추정"
@@ -6797,9 +6812,9 @@
           part("level").textContent = `Lv. ${fmtInt(Math.round(bars[0].lv))} → ${fmtInt(Math.round(bars[5].lv))}`;
           part("stats").innerHTML =
             stat("총 HP (6바 합계)", fmtHp(hp / 10000), fmtInt(hp)) +
-            stat("물리·마법 공격력 (바 1 → 6)", `${fmtKorBig(bars[0].atk)} → ${fmtKorBig(bars[5].atk)}`, `최종 주는 피해 보정 ${percent(finalDamage)}`) +
-            stat("물리·마법 방어력 (바 1 → 6)", `${fmtInt(bars[0].def)} → ${fmtInt(bars[5].def)}`, "50%→100% 비율 (24지 실측)") +
-            stat("치명 계열 (바 1 → 6)", `${fmtInt(bars[0].crit)} → ${fmtInt(bars[5].crit)}`, "치명·치피·치저·치피저 동일") +
+            stat("물리·마법 공격력 (바 1 → 6)", fmtStatRangeHtml(fmtKorBig(bars[0].atk), fmtKorBig(bars[5].atk)), `최종 주는 피해 보정 ${percent(finalDamage)}`) +
+            stat("물리·마법 방어력 (바 1 → 6)", fmtStatRangeHtml(fmtInt(bars[0].def), fmtInt(bars[5].def)), "50%→100% 비율 (24지 실측)") +
+            stat("치명 계열 (바 1 → 6)", fmtStatRangeHtml(fmtInt(bars[0].crit), fmtInt(bars[5].crit)), "치명·치피·치저·치피저 동일") +
             stat("최종 받는 피해 보정", percent(finalTaken)) +
             stat("보정계수 (t)", t.toFixed(2), "공방·치명타·치명 피해");
         } else {
