@@ -2220,7 +2220,7 @@
 
             <div class="opt-subpanel" id="optAlphaField">
               <div class="label-row" style="margin-bottom:7px">
-                <span class="sub-label" style="font-weight:700;color:var(--text)">실비아 <span id="optSilviaCdHint" class="sub-label">(쿨타임 39초 · 65%)</span></span>
+                <span class="sub-label" style="font-weight:700;color:var(--text)">실비아 <span id="optSilviaCdHint" class="sub-label">(초청객 쿨감 35% · 비비 39초)</span></span>
                 <div class="chip-row" id="optSilviaToggle" style="margin-top:0;gap:4px">
                   <button type="button" class="chip-btn active" data-silvia="1" aria-pressed="true" style="padding:2px 8px;font-size:.71rem">편성</button>
                   <button type="button" class="chip-btn" data-silvia="0" aria-pressed="false" style="padding:2px 8px;font-size:.71rem">미편성</button>
@@ -2256,7 +2256,7 @@
             <summary style="font-size:.74rem;padding:6px 10px">계산 기준 안내</summary>
             <p class="note" style="margin-top:6px">
               • 장비·스펠 포함 최종 치명타와 치명피해의 합(S)을 고정하고, 3구간 실제 곡선(저항 컷 미달 시 급락 포함)으로 기대 배율을 비교합니다.<br>
-              • 비비(신성) A2 사이클은 첫 시전 30초(시작 쿨 50%), 지속 25초, 이후 쿨타임 <b>39초(실비아 편성 · 65%)</b> / <b>60초(미편성)</b> 기준입니다.<br>
+              • 비비(신성) A2 사이클은 첫 시전 30초(시작 쿨 50%), 지속 25초, 이후 쿨타임 <b>39초(실비아 초청객 쿨감 35%)</b> / <b>60초(미편성)</b> 기준입니다.<br>
               • <b>폭딜</b> 프리셋은 리뉴아 고학년 등을 통해 비비(신성) 버프 구간에 화력을 집중 연계할 때 사용합니다.
             </p>
           </details>
@@ -5433,7 +5433,7 @@
     function syncSilviaPresetChips() {
       const cd = optSilvia ? 39 : 60;
       const hint = $("optSilviaCdHint");
-      if (hint) hint.textContent = optSilvia ? "(쿨타임 39초 · 65%)" : "(원래 쿨타임 60초)";
+      if (hint) hint.textContent = optSilvia ? "(초청객 쿨감 35% · 비비 39초)" : "(비비 기본 쿨 60초)";
       document.querySelectorAll("#optSilviaToggle .chip-btn").forEach((b) => {
         const on = (b.dataset.silvia === "1") === optSilvia;
         b.classList.toggle("active", on);
