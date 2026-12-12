@@ -2275,12 +2275,12 @@
         <!-- 우측: 결과 (2탭 전환: 합계 재배분 / 추가 성장 방향) -->
         <div class="card result-card">
           <div class="opt-result-tabs" role="tablist" aria-label="최적 배분 분석 모드">
-            <button type="button" class="opt-rtab-btn active" data-opt-view="rebalance" role="tab" aria-selected="true">합계 재배분 (고정 S)</button>
-            <button type="button" class="opt-rtab-btn" data-opt-view="growth" role="tab" aria-selected="false">추가 성장 방향 (+Δ)</button>
+            <button type="button" class="opt-rtab-btn active" data-opt-view="growth" role="tab" aria-selected="true">추가 성장 방향 (+Δ)</button>
+            <button type="button" class="opt-rtab-btn" data-opt-view="rebalance" role="tab" aria-selected="false">합계 재배분 (고정 S)</button>
           </div>
 
           <!-- 탭 1: 합계 재배분 -->
-          <div id="optRebalancePanel">
+          <div id="optRebalancePanel" hidden>
             <div class="result-section">
               <div class="rs-title">
                 <span class="rs-title-left">
@@ -2345,7 +2345,7 @@
           </div>
 
           <!-- 탭 2: 추가 성장 방향 (+Δ) -->
-          <div id="optGrowthPanel" hidden>
+          <div id="optGrowthPanel">
             <div class="result-section">
               <div class="rs-title">
                 <span class="rs-title-left">
@@ -2430,12 +2430,11 @@
               <summary>🛡️ 방어 측 치저 vs 치피저 투자 전략 요약</summary>
               <p class="note" style="margin-top:8px">
                 • <b>핵심 원칙:</b> 치저·치피저에 반반 투자하면 양쪽 다 뚫려 치확·치피가 동시에 급등하므로 <b>한쪽 올인</b>이 필수입니다.<br>
-                • <b>PVE 장기전 / 비비(신성) A2 메타:</b> 강제 치명타가 발생하므로 <b>치명피해저항 올인</b>으로 피격 배율을 하한(<code>x1.15</code>)에 고정.<br>
                 • <b>줘팸터(PvP) 극초반 속도전:</b> 30초 비비(신성) 발동 전 승부가 나므로 <b>치명저항 올인</b>으로 적 치확 <code>0%</code> 억제(<code>x1.00</code> 평타화)가 유리.
               </p>
             </details>
 
-            <button type="button" class="btn-copy" id="btnCopyOpt">📋 배분 결과 텍스트 복사</button>
+            <button type="button" class="btn-copy" id="btnCopyOpt">📋 추가 성장 방향 텍스트 복사</button>
           </div>
         </div>
       </div>
@@ -5416,7 +5415,7 @@
     const optDefaultDurationByContent = { deepsea: 120, clash1: 180, clash2: 180, frontier: 240 };
     let optSilvia = true;
     let optPresetDuration = 120;
-    let optResultView = "rebalance";
+    let optResultView = "growth";
     let optGrowthPctMode = false;
     let lastOptSummary = "";
     let lastOptGrowthSummary = "";
