@@ -4738,42 +4738,37 @@
       return 100900 + Math.floor((43100 * (d - 301)) / 59);
     }
 
+    function getDeepseaScale(d) {
+      if (d <= 100) return 1 + Math.floor((150 * (d - 1)) / 99) / 100;
+      if (d <= 300) return 1 + Math.floor((150 * (d - 101)) / 199) / 100;
+      return 2.5;
+    }
+
+    function getDeepseaStageModifiers(d, scale) {
+      if (d <= 100) return { hp: 3000, atk: 0, def: 0, crit: 0, hid: Number((30 * scale).toFixed(4)) };
+      if (d <= 300) return { hp: 3500000, atk: 1200, def: 0, crit: 0, hid: Number((3000 * scale).toFixed(4)) };
+      return { hp: 7782771, atk: 125, def: -827, crit: -827, hid: 7500 };
+    }
+
     function getDepthStats(depth, profile) {
       const d = Math.max(1, Math.min(360, Math.round(depth)));
-      if (d > 300) {
-        const selected = profile ?? seaProfiles(d)[0];
-        return estimateDeepseaStats(d, getDeepseaLv(d), selected, SEA_MONSTER_NAMES[selected],
-          { hp: 7782771, atk: 125, def: -827, crit: -827, hid: 7500 }, 2.5);
-      }
-      const octo = DEPTH_ROWS.find((row) => row.d === d);
       const lv = getDeepseaLv(d);
-      const critRes = 35 + 14 * lv;
-      if (octo && profile === "normal") {
-        const stageHid = d <= 100 ? 30 : 3000;
-        return estimateDeepseaStats(d, lv, "normal", SEA_MONSTER_NAMES.normal,
-          { hp: d <= 100 ? 3000 : 3500000, atk: d <= 100 ? 0 : 1200, def: 0, crit: 0, hid: octo.hid },
-          octo.hid / stageHid);
+      const scale = getDeepseaScale(d);
+      const selected = profile ?? seaProfiles(d)[0];
+      if (d <= 300 && selected === "octo") {
+        const octo = DEPTH_ROWS.find((row) => row.d === d);
+        if (octo) {
+          return {
+            ...octo, def: 57 + 24 * lv, critRes: 35 + 14 * lv,
+            effAtkMan: octo.atkMan * (1 + octo.hid / 100),
+            monster: "강화 옥토"
+          };
+        }
       }
-      if (octo) {
-        return {
-          ...octo, def: 57 + 24 * lv, critRes,
-          effAtkMan: octo.atkMan * (1 + octo.hid / 100),
-          monster: "강화 옥토"
-        };
-      }
-      // 일반형 기본·성장 스탯과 수심 공통 보정 행 35000·35001.
-      const [hpMultiplier, atkMultiplier, hid] = d <= 100 ? [1.30, 1, 30] : [351, 1.12, 3000];
-      if (profile === "halibut" && d % 10 === 5) {
-        return estimateDeepseaStats(d, lv, profile, SEA_MONSTER_NAMES[profile],
-          { hp: d <= 100 ? 3000 : 3500000, atk: d <= 100 ? 0 : 1200, def: 0, crit: 0, hid }, 1);
-      }
-      const hpMan = (648 + 190 * (lv - 1)) * hpMultiplier / 10000;
-      const atkMan = (100 + 13 * (lv - 1)) * atkMultiplier / 10000;
-      return {
-        d, hpMan, atkMan, hid, def: 46 + 19 * lv, critRes,
-        effAtkMan: atkMan * (1 + hid / 100),
-        monster: "일반형 기준"
-      };
+      return estimateDeepseaStats(
+        d, lv, selected, SEA_MONSTER_NAMES[selected],
+        getDeepseaStageModifiers(d, scale), scale
+      );
     }
 
     function fmtStatRangeHtml(fromText, toText) {
