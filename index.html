@@ -110,9 +110,12 @@
       color: var(--text);
       font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: break-word;
       overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
+    .nowrap { white-space: nowrap; }
 
     button, input, select { font-family: inherit; }
     [hidden] { display: none !important; }
@@ -898,7 +901,7 @@
       min-width: 0;
     }
     .stat.stat-wide { grid-column: 1 / -1; }
-    .stat .k { font-size: .72rem; font-weight: 600; color: var(--sub); letter-spacing: -.01em; }
+    .stat .k { font-size: .72rem; font-weight: 600; color: var(--sub); letter-spacing: -.01em; line-height: 1.32; }
     .stat .v {
       font-size: 1.04rem;
       font-weight: 800;
@@ -1181,8 +1184,15 @@
       .nav-sub-btn { font-size: .72rem; padding: 5px 2px; }
       .card { padding: 13px; }
       .result-section { padding: 13px; }
-      .stat .v { font-size: .95rem; }
-      .judge-box .val, .my-prob-box .val { font-size: 1.34rem; }
+      .stat-grid { gap: 6px; }
+      .stat { padding: 8px 9px; }
+      .stat .k { font-size: .69rem; }
+      .stat .v { font-size: .9rem; }
+      .stat .s { font-size: .68rem; }
+      .judge-box, .my-prob-box { padding: 11px 12px 13px 13px; gap: 8px; }
+      .judge-box .title, .my-prob-box .title { font-size: .8rem; }
+      .judge-box .sub, .my-prob-box .sub { font-size: .71rem; }
+      .judge-box .val, .my-prob-box .val { font-size: 1.24rem; }
     }
 
     /* 태블릿(768px-1079px): 2단 카드 그리드 활성화 */
@@ -6295,8 +6305,8 @@
       $("frDataTag").className = "tag" + (isDeathEst ? " warn" : "");
 
       $("frTotalHp").textContent = `${fmtKorBig(totalHp)}${isDeathEst ? " (추정)" : ""}`;
-      $("frTotalHpExact").textContent = `${fmtInt(totalHp)} · 최종 피감 ${st.drMod}`;
-      $("frAtkTitle").textContent = `${boss.atkType} 공격력 (바 1 → 6)`;
+      $("frTotalHpExact").innerHTML = `${fmtInt(totalHp)}<br>최종 피감 ${st.drMod}`;
+      $("frAtkTitle").innerHTML = `${boss.atkType} 공격력 <span class="nowrap">(바 1 → 6)</span>`;
       $("frBarAtkTh").textContent = `${boss.atkType}공`;
       $("frAtkRange").innerHTML = fmtStatRangeHtml(fmtKorBig(st.atk[0]), fmtKorBig(st.atk[1]));
       $("frAtkBonus").textContent = `최종 피증 ${st.dmgMod}`;
@@ -6626,9 +6636,9 @@
           [24, 12000, 15187633575, 8233715, 348069, 168035, 132028, 0, 0, 0.48],
           ...CLASH_1_MID_BOSS_ROWS,
           [27, 24000, 287826630557, 45700760, 696069, 336035, 264028, 0, 0, 0.6],
-          [28, 32000, 310261731736, 28002059.3568, 928069, 511029, 448035, 50, -35, 0.72],
-          [29, 40000, 666133275782, 34019532.7416, 1160069, 624439, 440028, 100, -35, 0.72],
-          [30, 48000, 1082527981275, 45700799.326, 1392069, 737894, 528028, 150, -35, 0.72],
+          [28, 32000, 310261731736, 28002059, 928069, 511029, 448035, 50, -35, 0.72],
+          [29, 40000, 666133275782, 34019532, 1160069, 624439, 440028, 100, -35, 0.72],
+          [30, 48000, 1082527981275, 45700799, 1392069, 737894, 528028, 150, -35, 0.72],
         ]
       },
     ];
@@ -6811,9 +6821,9 @@
           part("level").textContent = `Lv. ${fmtInt(Math.round(bars[0].lv))} → ${fmtInt(Math.round(bars[5].lv))}`;
           part("stats").innerHTML =
             stat("총 HP (6바 합계)", fmtHp(hp / 10000), fmtInt(hp)) +
-            stat("물리·마법 공격력 (바 1 → 6)", fmtStatRangeHtml(fmtKorBig(bars[0].atk), fmtKorBig(bars[5].atk)), `최종 주는 피해 보정 ${percent(finalDamage)}`) +
-            stat("물리·마법 방어력 (바 1 → 6)", fmtStatRangeHtml(fmtInt(bars[0].def), fmtInt(bars[5].def)), "50%→100% 비율 (24지 실측)") +
-            stat("치명 계열 (바 1 → 6)", fmtStatRangeHtml(fmtInt(bars[0].crit), fmtInt(bars[5].crit)), "치명·치피·치저·치피저 동일") +
+            stat(`물리·마법 공격력 <span class="nowrap">(바 1 → 6)</span>`, fmtStatRangeHtml(fmtKorBig(bars[0].atk), fmtKorBig(bars[5].atk)), `최종 주는 피해 보정 ${percent(finalDamage)}`) +
+            stat(`물리·마법 방어력 <span class="nowrap">(바 1 → 6)</span>`, fmtStatRangeHtml(fmtInt(bars[0].def), fmtInt(bars[5].def)), "50%→100% 비율 (24지 실측)") +
+            stat(`치명 계열 <span class="nowrap">(바 1 → 6)</span>`, fmtStatRangeHtml(fmtInt(bars[0].crit), fmtInt(bars[5].crit)), "치명·치피·치저·치피저 동일") +
             stat("최종 받는 피해 보정", percent(finalTaken)) +
             stat("보정계수 (t)", t.toFixed(2), "공방·치명타·치명 피해");
         } else {
