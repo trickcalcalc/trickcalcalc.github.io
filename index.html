@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=6a0f2d9f8c6527ae59e1d71e2dda0145538457fbb0712b97d408dd2253f346d5 -->
+<!-- build_calc.py | edit src/ | sha256=2026e2d734f91817668fed4995d9fe8a2e2dbcc4f93a9e36960d5686d3b981f6 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -2430,7 +2430,7 @@
             <details>
               <summary>⚔️ 공격 측 치명 vs 치피 투자 전략 요약</summary>
               <p class="note" style="margin-top:8px">
-                • <b>핵심 원칙:</b> 치명·치피가 적 저항 수렴 컷(<code>y + 10,125</code>)에 미달하면 기대 배율이 급락하므로, 먼저 컷 확보가 최우선입니다. (아티팩트·스펠 적용 후 전투 중 최종 스탯 기준)<br>
+          • <b>기본 수렴 기준:</b> 저항 75 이상에서 치명타는 저항 +1,182, 치명피해는 저항 +10,125부터입니다. 전투 중 최종 정수 스탯을 기준으로 비교합니다.<br>
                 • <b>비비(신성) A2 편성:</b> 버프 중 확정 치명타가 터지므로 치명타는 수렴 컷에 주차하고 <b>치명피해 위주</b>로 투자하는 것이 유리합니다. (폭딜 연계일수록 치피 비중 확대)<br>
                 • <b>고스탯 포화 구간:</b> 양쪽 모두 저항 컷을 크게 넘기면 치명·치피 효율이 둔화되므로, 추가 성장은 <b>공격력·피증</b>으로 돌리는 편이 낫습니다.
               </p>
@@ -2877,8 +2877,6 @@
       </div>
     </template>
 
-
-
     <!-- 하단 안내 및 방문자 배지 -->
     <div class="footer" id="footerPickup">
       <span id="footerRates">* 픽업 0.6% / 일반 3성 2.4% / 전체 3성 3.0%</span><br>
@@ -2891,7 +2889,7 @@
       * 일수별 달성선은 매일 8회씩 진행하는 단위 기준으로 계산합니다.
     </div>
     <div class="footer" id="footerCombat" hidden>
-      ※ 저항 우세·급등 구간의 치명타 확률은 치명 피해 함수 기반 추정치입니다.
+      ※ 일반 치명타 확률은 난이도 보정 전후에 각각 1%에서 80% 사이로 제한됩니다. 확정 치명타와 면역은 별도 판정입니다.
       <div id="footerAllocation" hidden>※ 치명타와 치명피해의 합을 고정한 참고값입니다. 비비(신성) A2+ 편성 시 저항 컷을 넘긴 뒤 치명피해에 더 투자하는 편이 유리한 구간을 확인할 수 있습니다.</div>
     </div>
     <div style="text-align:center;margin-top:12px">
@@ -4576,32 +4574,26 @@
       });
     }
 
-    const CRIT_RATE_ESTIMATE_LABEL = "치명 피해 함수 기반 추정치";
+    // 1070401 전투 계수 2, 환산 103/104. 일반 판정에만 적용한다.
+    const rateCapX = y => Math.max(75, y) + 1181.25;
+    const rateCutInt = y => Math.ceil(rateCapX(y));
 
-    function critRateText(result, estimateLabel = "추정") {
-      const percent = `${(result.rate * 100).toFixed(1)}%`;
-      return result.isEstimate ? `${percent} (${estimateLabel})` : percent;
+    function critRateText(result) {
+      return `${(result.rate * 100).toFixed(1)}%`;
     }
 
-    // 저항 우세와 급등 구간은 치명 피해 함수의 형태로 치명타 확률을 추정한다.
     function critRate(x, y, t = 1) {
-      if (x <= 0) {
-        return { rate: 0, isLinear: false, isCurve: false, region: "저항 우세 (x <= 0)" };
-      }
       const safeY = Math.max(0, y);
-      const factor = Math.max(0, 1 - (t * safeY) / (2 * x));
-      if (x >= safeY + 10125) {
-        const val = Math.max(0, Math.min(0.8, 0.8 * factor));
-        return { rate: val, isLinear: true, isCurve: false, region: "상한 수렴 구간 (x >= y+10,125)" };
-      }
-      if (x >= safeY) {
-        const pOld = 900 / (safeY - x - 1125) + 0.88;
-        const val = Math.max(0, Math.min(0.8, pOld * factor));
-        return { rate: val, isLinear: false, isCurve: true, isEstimate: true, region: "급등 구간 (y <= x < y+10,125)" };
-      }
-      const pOld = 22500 / (safeY - x + 28125) - 0.72;
-      const val = Math.max(0, pOld * factor);
-      return { rate: val, isLinear: false, isCurve: false, isEstimate: true, region: "저항 우세 구간 (x < y)" };
+      const d = Math.max(75, x) - Math.max(75, safeY);
+      const raw = 0.2 + d / (d < 0 ? 9000 - d : 787.5 + d);
+      const clampRate = p => Math.min(0.8, Math.max(0.01, p));
+      // 원스탯 분모가 0이면 비율 보정을 생략한다.
+      const factor = x > 0 ? 1 - t * safeY / (2 * x) : 1;
+      const rate = clampRate(clampRate(raw) * factor);
+      const isLinear = x >= rateCapX(safeY);
+      const isCurve = !isLinear && d >= 0;
+      const region = isLinear ? "상한 수렴 구간" : isCurve ? "급등 구간" : "저항 우세 구간";
+      return { rate, isLinear, isCurve, region };
     }
 
     // 치명피해 배율 (방보드 개편 후 3구간 완전판)
@@ -4919,7 +4911,7 @@
         wrap.innerHTML = "";
         const items = [
           ["컷 동일 (1.0y)", y],
-          ["급등 끝 (+10,125)", y + 10125],
+          inputId === "myCrit" ? ["치확 수렴", rateCutInt(y)] : ["치피 수렴 (+10,125)", y + 10125],
           ["1.5배", Math.round(y * 1.5)],
           ["2.0배", Math.round(y * 2.0)]
         ];
@@ -5002,7 +4994,7 @@
 
       $("outCritRes").textContent = fmtMan(st.critRes);
       $("outCritResExact").textContent = fmtInt(st.critRes);
-      $("outCritResSub").textContent = `급등 완료(+10,125): ${fmtInt(st.critRes + 10125)}`;
+      $("outCritResSub").textContent = `수렴 기준 · 치확 ${fmtInt(rateCutInt(st.critRes))} · 치피 ${fmtInt(st.critRes + 10125)}`;
       $("outDef").textContent = fmtMan(st.def);
       $("outDefExact").textContent = fmtInt(st.def);
       $("outDefSub").textContent = `아군 공컷(0.5n): ${fmtMan(st.def / 2)}`;
@@ -5026,11 +5018,11 @@
         $("outCritRateTitle").textContent = cr.isLinear
           ? `🎯 치명타 확률 · 상한 수렴 구간 (+${fmtInt(diff)})`
           : cr.isCurve
-            ? `⚡ 치명타 확률 · 급등 구간 (+${fmtInt(diff)})`
+            ? `⚡ 치명타 확률 · 급등 구간 (${diff >= 0 ? "+" : ""}${fmtInt(diff)})`
             : `❌ 치명타 확률 · 저항 우세 구간 (-${fmtInt(-diff)})`;
         $("outCritRateSub").textContent =
-          `${cr.region} · 비율 x/y = ${(xCrit / st.critRes).toFixed(2)}배 (상한 80%)` +
-          (cr.isEstimate ? ` · ${CRIT_RATE_ESTIMATE_LABEL}` : "");
+          `${cr.region} · 기본 수렴 ${fmtInt(rateCutInt(st.critRes))} (상한 80%)`;
+
         $("outCritRateVal").textContent = `${(cr.rate * 100).toFixed(1)}%`;
       } else {
         $("myCritSuffix").textContent = "";
@@ -5052,7 +5044,7 @@
         $("outCdmgTitle").textContent = pastCliff
           ? `💥 치명피해 배율 (급등 완료 +${fmtInt(diff)})`
           : diff >= 0
-            ? `⚡ 치명피해 배율 · 급등 구간 (+${fmtInt(diff)})`
+            ? `⚡ 치명피해 배율 · 급등 구간 (${diff >= 0 ? "+" : ""}${fmtInt(diff)})`
             : `❌ 치명피해 저항에 막힘 (-${fmtInt(-diff)} 부족)`;
         $("outCdmgSub").textContent =
           `${cm.region} · 비율 x/y = ${(xCdmg / st.critRes).toFixed(2)}배 (상한 x4.00)`;
@@ -5098,8 +5090,9 @@
       const y = st.critRes;
       const rows = [
         ["적 치피저 동일 (1.0y)", y, false],
-        ["급등 중간 (+5,000)", y + 5000, false],
-        ["급등 완료 (+10,125)", y + 10125, true],
+        ["치확 수렴", rateCutInt(y), true],
+        ["치피 급등 중간 (+5,000)", y + 5000, false],
+        ["치피 수렴 (+10,125)", y + 10125, true],
         ["1.5배 (1.5y)", Math.round(y * 1.5), false],
         ["2.0배 (2.0y)", Math.round(y * 2.0), false],
         ["3.0배 (3.0y)", Math.round(y * 3.0), false]
@@ -5128,7 +5121,7 @@
       txt += `적 체력: ${fmtHp(st.hpMan)}${st.cave ? " · " + caveHpSubCopy : ""}\n`;
       txt += `적 공격력: 명목 ${st.atkMan.toFixed(1)}만 · 실질 ${fmtEffectiveAttack(st)}\n`;
       if (computedRate) {
-        txt += `👉 내 치명타 ${fmtInt(xCrit)}: 치명타 확률 ${critRateText(computedRate, CRIT_RATE_ESTIMATE_LABEL)}\n`;
+        txt += `👉 내 치명타 ${fmtInt(xCrit)}: 치명타 확률 ${critRateText(computedRate)}\n`;
       }
       if (computedCdmg) {
         txt += `👉 내 치명피해 ${fmtInt(xCdmg)}: 치명 배율 x${computedCdmg.mult.toFixed(2)} (${computedCdmg.region})\n`;
@@ -5418,15 +5411,22 @@
       return 1 + d * (alpha + p * (1 - 0.6 * alpha));
     }
 
+    function integerSplit(point, total, score) {
+      if (!Number.isInteger(total)) return point;
+      const lo = Math.floor(point), hi = Math.ceil(point);
+      return score(hi) > score(lo) ? hi : lo;
+    }
+
     function solveOptimalSplit(S, y, t, alpha) {
       if (S <= 0) return { x1: 0, x2: 0 };
       const f = (x1) => optExpectedMult(x1, S - x1, y, t, alpha);
 
-      // 3구간 꺾임 경계점(치명/치피 각각 y, y+10125)을 기준으로 소구간 분할 후 전역 탐색
+      // 기본 확률의 하한·급등·상한과 치피 경계를 분리해 탐색한다.
       const rawPts = [0, S / 2, S];
-      if (y > 0) {
-        rawPts.push(y, y + 10125, S - y, S - y - 10125);
-      }
+      rawPts.push(75, Math.max(75, y) - 9000 * .19 / .81, Math.max(75, y),
+        rateCapX(y), S - y, S - y - 10125);
+
+
       const pts = [...new Set(rawPts.filter((v) => v >= 0 && v <= S))].sort((a, b) => a - b);
 
       let bestX1 = S / 2;
@@ -5476,7 +5476,9 @@
         consider((lo + hi) / 2);
       }
 
-      return { x1: bestX1, x2: S - bestX1 };
+      // 수렴점 1,181.25에서 단순 반올림하면 상한 직전 정수를 고를 수 있다.
+      const x1 = integerSplit(bestX1, S, f);
+      return { x1, x2: S - x1 };
     }
 
     // 기존 스탯 (x1, x2)를 깎지 않고 추가분 delta만 최적으로 분할 (0 <= d1 <= delta, d2 = delta - d1)
@@ -5484,10 +5486,9 @@
       if (delta <= 0) return { d1: 0, d2: 0, val: optExpectedMult(x1, x2, y, t, alpha) };
       const f = (d1) => optExpectedMult(x1 + d1, x2 + (delta - d1), y, t, alpha);
       const rawPts = [0, delta / 2, delta];
-      if (y > 0) {
-        const cut = y + 10125;
-        rawPts.push(y - x1, cut - x1, delta - (y - x2), delta - (cut - x2));
-      }
+      rawPts.push(75 - x1, Math.max(75,y) - 9000 * .19 / .81 - x1, Math.max(75,y) - x1,
+        rateCapX(y) - x1, delta - (y - x2), delta - (y + 10125 - x2));
+
       const pts = [...new Set(rawPts.filter((v) => v >= 0 && v <= delta))].sort((a, b) => a - b);
 
       let bestD1 = delta / 2;
@@ -5535,7 +5536,8 @@
         consider((lo + hi) / 2);
       }
 
-      return { d1: bestD1, d2: delta - bestD1, val: bestVal };
+      const d1 = integerSplit(bestD1, delta, f);
+      return { d1, d2: delta - d1, val: f(d1) };
     }
 
     function updateOpt() {
@@ -5627,8 +5629,11 @@
       const eOpt = optExpectedMult(opt1, opt2, y, t, alpha);
       const e11 = optExpectedMult(S / 2, S / 2, y, t, alpha);
 
-      const cutLine = y > 0 ? y + 10125 : 0;
-      const optCutParked = y > 0 && Math.abs(opt1 - cutLine) < 50 && opt2 > cutLine;
+      const cutLine = y + 10125;
+      const rateCut = rateCutInt(y);
+      const cutText = `치확 ${fmtInt(rateCut)} · 치피 ${fmtInt(cutLine)}`;
+      const optCutParked = Math.abs(opt1 - rateCapX(y)) < 1 && opt2 >= cutLine;
+
       const optNote = opt1 <= 1
         ? "합계 부족 · 치피 집중 유리"
         : opt2 <= 1
@@ -5649,14 +5654,10 @@
       $("optRecX2").textContent = `${fmtMan(rec2)}`;
       $("optRecX2Sub").textContent = `${fmtInt(rec2)} (${d2 >= 0 ? "+" : ""}${fmtInt(d2)})`;
 
-      const curBelowCut = y > 0 && Math.min(x1, x2) < cutLine;
-      const optBelowCut = y > 0 && Math.min(opt1, opt2) < cutLine;
+      const curBelowCut = x1 < rateCut || x2 < cutLine;
+      const optBelowCut = opt1 < rateCapX(y) - 1e-6 || opt2 < cutLine - 1e-6;
       warn.hidden = !(curBelowCut || optBelowCut);
-      if (optBelowCut) {
-        warn.textContent = `합계가 양쪽 수렴 컷(${fmtInt(cutLine * 2)})보다 부족해 3구간 실제 곡선(치확 컷 미달 구간은 추정식 포함)으로 최적 배분을 계산했습니다.`;
-      } else if (curBelowCut) {
-        warn.textContent = `현재 입력에 수렴 컷(${fmtInt(cutLine)}) 미달 스탯이 있어 3구간 실제 곡선(치확 추정식 포함)으로 기대 배율 하락을 반영했습니다.`;
-      }
+      warn.textContent = `기본 수렴 기준(${cutText})에 미달하는 ${optBelowCut ? "추천 배분" : "현재 입력"}에도 구간별 확률과 배율을 적용했습니다.`;
 
       // 고정 합계에서의 기대 배율 비교
       const gainPct = eCur > 0 ? ((eOpt / eCur - 1) * 100) : 0;
@@ -5674,7 +5675,7 @@
       const makeRow = (label, rX1, rX2, hl) => {
         const em = optExpectedMult(rX1, rX2, y, t, alpha);
         const diffPct = e11 > 0 ? ((em / e11 - 1) * 100) : 0;
-        const cutTag = y > 0 && (rX1 < cutLine || rX2 < cutLine)
+        const cutTag = (rX1 < rateCut || rX2 < cutLine)
           ? ` <span style="font-size:.68rem;color:var(--error);font-weight:700">(컷 미달)</span>`
           : "";
         const tr = document.createElement("tr");
@@ -5698,7 +5699,7 @@
       let txt = `[치명·치피 최적 배분 · ${optShinbi ? `비비(신성) A2 α=${alphaPct.toFixed(1)}%${silviaTag}` : "평시"}]\n`;
       txt += "치명과 치피의 합을 고정하고 3구간 실제 곡선(저항 컷 미달 포함)으로 비교한 결과입니다.\n";
       if (optShinbi && optShortBattle) txt += `플레이 시간 ${timeLabel}, 버프 적용 ${buffSeconds}초 (시간당 딜 균등)\n`;
-      txt += `적 저항 y=${fmtInt(y)}, 보정 t=${t.toFixed(2)} (${optStageLabel}, 수렴 컷=${fmtInt(cutLine)})\n`;
+      txt += `적 저항 y=${fmtInt(y)}, 보정 t=${t.toFixed(2)} (${optStageLabel}, 수렴 기준 ${cutText})\n`;
       txt += `현재 스탯: 치명 ${fmtInt(x1)} / 치피 ${fmtInt(x2)} (${curRatioText}, 기대 x${eCur.toFixed(3)})\n`;
       txt += `최적 배분: 치명 ${fmtInt(rec1)} / 치피 ${fmtInt(rec2)} (${optRatioText}, 기대 x${eOpt.toFixed(3)}, 현재 대비 ${gainLabel})\n`;
       lastOptSummary = txt;
@@ -5734,7 +5735,7 @@
       const classifyDir = (d1, d2, dlt, gainPctVal) => {
         // 10만당 환산 상승률이 0.25% 미만이고 이미 양쪽 컷을 넘었으면 포화 판정
         const normGain = dlt > 0 ? (gainPctVal * 100000) / dlt : 0;
-        const bothCut = y <= 0 || (x1 >= cutLine && x2 >= cutLine);
+        const bothCut = (x1 >= rateCut && x2 >= cutLine);
         if (bothCut && normGain < 0.25 && gainPctVal < 0.5) {
           return { short: "공격력 우회", title: "치명·치피 상한 근접 · 공격력/피증 우회 추천", tone: "warn" };
         }
@@ -5768,14 +5769,14 @@
       $("optGrowCardBest").classList.toggle("best", isSplitBest);
 
       const gWarn = $("optGrowthWarn");
-      const needCutX1 = y > 0 ? Math.max(0, cutLine - x1) : 0;
-      const needCutX2 = y > 0 ? Math.max(0, cutLine - x2) : 0;
+      const needCutX1 = Math.max(0, rateCut - x1);
+      const needCutX2 = Math.max(0, cutLine - x2);
       if (needCutX1 > 0 || needCutX2 > 0) {
         gWarn.hidden = false;
         const parts = [];
         if (needCutX1 > 0) parts.push(`치명 컷까지 +${fmtInt(needCutX1)}`);
         if (needCutX2 > 0) parts.push(`치피 컷까지 +${fmtInt(needCutX2)}`);
-        gWarn.textContent = `수렴 컷(${fmtInt(cutLine)}) 미달 상태입니다 (${parts.join(" · ")}). 컷 돌파 구간의 급격한 딜 상승이 계산에 반영됩니다.`;
+        gWarn.textContent = `수렴 기준(${cutText}) 미달 상태입니다 (${parts.join(" · ")}). 컷 돌파 구간의 급격한 딜 상승이 계산에 반영됩니다.`;
       } else if (judge.tone === "warn") {
         gWarn.hidden = false;
         gWarn.textContent = `현재 치명·치피 모두 수렴 상한에 근접해 +10만당 상승폭이 매우 작습니다. 공격력·피증·스킬 투자 효율이 더 높습니다.`;
@@ -5808,7 +5809,7 @@
       }
 
       let gTxt = `[치명·치피 추가 성장 방향 (+${fmtMan(delta)}) · ${optShinbi ? `비비(신성) A2 α=${alphaPct.toFixed(1)}%${silviaTag}` : "평시"}]\n`;
-      gTxt += `적 저항 y=${fmtInt(y)}, 보정 t=${t.toFixed(2)} (${optStageLabel}, 수렴 컷=${fmtInt(cutLine)})\n`;
+      gTxt += `적 저항 y=${fmtInt(y)}, 보정 t=${t.toFixed(2)} (${optStageLabel}, 수렴 기준 ${cutText})\n`;
       gTxt += `현재 스탯: 치명 ${fmtInt(x1)} / 치피 ${fmtInt(x2)} (기대 x${eCur.toFixed(3)})\n`;
       gTxt += `판정: ${judge.title} (${fmtGain(gBest)})\n`;
       gTxt += `치명 전액: x${eCritOnly.toFixed(3)} (${fmtGain(gCrit)}) / 치피 전액: x${eCdmgOnly.toFixed(3)} (${fmtGain(gCdmg)})\n`;
@@ -6239,8 +6240,8 @@
         if (xFrCrit !== null) {
           cr = critRate(xFrCrit, bCrit, frT);
           const pctStr = `확 ${critRateText(cr)}`;
-          const hint = cr.isEstimate ? ` title="${CRIT_RATE_ESTIMATE_LABEL}"` : "";
-          critParts.push(cr.isLinear ? pctStr : `<span${hint} style="color:var(--${cr.isCurve ? "warn" : "error"})">${pctStr}</span>`);
+
+          critParts.push(cr.isLinear ? pctStr : `<span style="color:var(--${cr.isCurve ? "warn" : "error"})">${pctStr}</span>`);
         }
         if (xFrCdmg !== null) {
           cm = critMultiplier(xFrCdmg, bCrit, frT);
@@ -6325,7 +6326,7 @@
           let hasDanger = false;
           if (sel.cr) {
             if (!sel.cr.isLinear) hasDanger = true;
-            lines.push(`치확 ${critRateText(sel.cr, CRIT_RATE_ESTIMATE_LABEL)}`);
+            lines.push(`치확 ${critRateText(sel.cr)}`);
           }
           if (sel.cm) {
             lines.push(`치피 x${sel.cm.mult.toFixed(2)}`);
@@ -6362,7 +6363,7 @@
           if (firstM.cr && lastM.cr) {
             if (!lastM.cr.isLinear) hasDanger = true;
             lines.push(`치확 ${critRateText(firstM.cr)} → ${critRateText(lastM.cr)}`);
-            if (firstM.cr.isEstimate || lastM.cr.isEstimate) lines.push(CRIT_RATE_ESTIMATE_LABEL);
+
           }
           if (firstM.cm && lastM.cm) {
             lines.push(`치피 x${firstM.cm.mult.toFixed(2)} → x${lastM.cm.mult.toFixed(2)}`);
@@ -6552,8 +6553,8 @@
         if (xCrit !== null) {
           cr = critRate(xCrit, resist, t);
           const pctStr = `확 ${critRateText(cr)}`;
-          const hint = cr.isEstimate ? ` title="${CRIT_RATE_ESTIMATE_LABEL}"` : "";
-          critParts.push(cr.isLinear ? pctStr : `<span${hint} style="color:var(--${cr.isCurve ? "warn" : "error"})">${pctStr}</span>`);
+
+          critParts.push(cr.isLinear ? pctStr : `<span style="color:var(--${cr.isCurve ? "warn" : "error"})">${pctStr}</span>`);
         }
         if (xCdmg !== null) {
           cm = critMultiplier(xCdmg, resist, t);
@@ -6716,7 +6717,7 @@
               let hasDanger = false;
               if (sel.cr) {
                 if (!sel.cr.isLinear) hasDanger = true;
-                lines.push(`치확 ${critRateText(sel.cr, CRIT_RATE_ESTIMATE_LABEL)}`);
+                lines.push(`치확 ${critRateText(sel.cr)}`);
               }
               if (sel.cm) lines.push(`치피 x${sel.cm.mult.toFixed(2)}`);
               if (sel.dm) {
@@ -6751,7 +6752,7 @@
               if (firstM.cr && lastM.cr) {
                 if (!lastM.cr.isLinear) hasDanger = true;
                 lines.push(`치확 ${critRateText(firstM.cr)} → ${critRateText(lastM.cr)}`);
-                if (firstM.cr.isEstimate || lastM.cr.isEstimate) lines.push(CRIT_RATE_ESTIMATE_LABEL);
+
               }
               if (firstM.cm && lastM.cm) {
                 lines.push(`치피 x${firstM.cm.mult.toFixed(2)} → x${lastM.cm.mult.toFixed(2)}`);
@@ -6787,7 +6788,7 @@
             let hasDanger = false;
             if (m.cr) {
               if (!m.cr.isLinear) hasDanger = true;
-              lines.push(`치확 ${critRateText(m.cr, CRIT_RATE_ESTIMATE_LABEL)}`);
+              lines.push(`치확 ${critRateText(m.cr)}`);
             }
             if (m.cm) lines.push(`치피 x${m.cm.mult.toFixed(2)}`);
             if (m.dm) {
