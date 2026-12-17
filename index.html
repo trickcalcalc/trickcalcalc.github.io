@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=45fdfa23b0b4aec0a3cb48ab1555686c4b6b5dd37bf1e15b97dacfe8be303983 -->
+<!-- build_calc.py | edit src/ | sha256=fb03c516ea21c213ffd60e7ac104aa7f6afffe25611e22618852881a7ce07dd2 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -2740,7 +2740,10 @@
     <template id="clashPanel">
       <div class="tool-grid">
         <div class="card">
-          <label>대충돌 보스 선택</label>
+          <div class="label-row">
+            <label>대충돌 보스 선택</label>
+            <span class="tag" data-clash="rotationTag" hidden>-</span>
+          </div>
           <div class="preset-grid" data-clash="bosses" role="group" aria-label="대충돌 보스 선택"></div>
 
           <div class="field">
@@ -4465,7 +4468,7 @@
         },
       },
       clash1: {
-        min: 1, max: 30, step: 1, defaultVal: 27,
+        min: 1, max: 30, step: 1, defaultVal: 30,
         resolve(val, kind) {
           const s = Math.max(1, Math.min(30, Math.round(val)));
           const details = CLASH_1_STAGE_DETAILS[s];
@@ -5147,7 +5150,7 @@
     // ===== TAB 2: 범용 치피 · 공방 시뮬 =====
     let simMode = "crit";
     let simContent = "deepsea";
-    const simContentVals = { deepsea: 200, clash1: 27, clash2: 24, frontier: 14 };
+    const simContentVals = { deepsea: 200, clash1: 30, clash2: 24, frontier: 14 };
 
     function updateSim() {
       const rawX = parseStatInput("simX");
@@ -5369,7 +5372,7 @@
     let optShinbi = true;
     let optContent = "deepsea";
     let optShortBattle = false;
-    const optContentVals = { deepsea: 200, clash1: 27, clash2: 24, frontier: 14 };
+    const optContentVals = { deepsea: 200, clash1: 30, clash2: 24, frontier: 14 };
     let optImportedDeepsea = "";
     const optDefaultDurationByContent = { deepsea: 120, clash1: 180, clash2: 180, frontier: 240 };
     let optSilvia = true;
@@ -6522,16 +6525,51 @@
       return bars;
     }
 
-    function initClashPanel(panelId, bosses, attackSpeed, spRecovery, attackFractionDigits = 6, getBars = null) {
+    // 대충돌 1.0 자동 로테이션 계산 (성격은 예상 보류)
+    // 기준: 2026-12-10 11:00 ~ 12-17 11:00 크르브르스 종료 → 6주 주기 (크레용사용 → 릴1리 → 크르브르스)
+    const CLASH1_ROTATION_ANCHOR_MS = Date.parse("2026-12-17T11:00:00+09:00");
+    function getClash1Rotation(nowMs = Date.now()) {
+      const k = Math.floor((nowMs - CLASH1_ROTATION_ANCHOR_MS) / FR_CYCLE_MS);
+      const idx = ((k % CLASH_1_BOSSES.length) + CLASH_1_BOSSES.length) % CLASH_1_BOSSES.length;
+      const cycleStart = CLASH1_ROTATION_ANCHOR_MS + k * FR_CYCLE_MS;
+      const seasonStart = cycleStart + FR_PRACTICE_MS;
+      const seasonEnd = cycleStart + FR_CYCLE_MS;
+      const isLive = nowMs >= seasonStart && nowMs < seasonEnd;
+      return {
+        bossIndex: idx,
+        bossName: CLASH_1_BOSSES[idx].name,
+        isLive,
+        seasonStart,
+        seasonEnd
+      };
+    }
+
+    function initClashPanel(panelId, bosses, attackSpeed, spRecovery, attackFractionDigits = 6, getBars = null, rotation = null) {
       const panel = $(panelId);
       panel.append($("clashPanel").content.cloneNode(true));
       const part = (name) => panel.querySelector(`[data-clash="${name}"]`);
       const stages = part("stages");
       const bossGroup = part("bosses");
+      const rotTag = part("rotationTag");
       const table = part("table");
       const barTable = part("barTable");
       const copyStatus = part("copyStatus");
-      let boss = bosses[0];
+      let orderedBosses = bosses;
+      if (rotation) {
+        const startIdx = Math.max(0, bosses.findIndex((b) => b.name === rotation.bossName));
+        orderedBosses = bosses.slice(startIdx).concat(bosses.slice(0, startIdx));
+        if (rotTag) {
+          rotTag.hidden = false;
+          if (rotation.isLive) {
+            rotTag.textContent = `진행중 · ~${fmtKstDateTime(rotation.seasonEnd)}`;
+            rotTag.className = "tag ok";
+          } else {
+            rotTag.textContent = `다음 · ${fmtKstDateTime(rotation.seasonStart)}`;
+            rotTag.className = "tag";
+          }
+        }
+      }
+      let boss = orderedBosses[0];
       let selectedBar = null;
 
       const stageDetails = (stage) => panelId === "view-clash1" ? (boss.stageDetails?.[stage] || CLASH_1_STAGE_DETAILS[stage]) : undefined;
@@ -6841,13 +6879,15 @@
       }
 
       function selectBoss(nextBoss) {
+        const prevMax = boss && boss.rows.length ? String(boss.rows[boss.rows.length - 1][0]) : "";
+        const previousStage = stages.value;
+        const wasAtMax = !previousStage || previousStage === prevMax;
         boss = nextBoss;
         selectedBar = null;
         const sameCrit = boss.rows.every(([, , , , , c, r]) => c === r);
         part("critCol").textContent = sameCrit ? "치명 계열" : "치저·치피저";
-        const previousStage = stages.value;
         stages.replaceChildren(...boss.rows.map(([stage]) => new Option(`${stage} 스테이지`, String(stage))));
-        if (boss.rows.some(([stage]) => String(stage) === previousStage)) {
+        if (!wasAtMax && boss.rows.some(([stage]) => String(stage) === previousStage)) {
           stages.value = previousStage;
         } else {
           stages.selectedIndex = stages.length - 1;
@@ -6878,8 +6918,8 @@
         updateStage();
       });
 
-      bossGroup.style.gridTemplateColumns = `repeat(${bosses.length}, 1fr)`;
-      for (const entry of bosses) {
+      bossGroup.style.gridTemplateColumns = `repeat(${orderedBosses.length}, 1fr)`;
+      for (const entry of orderedBosses) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "btn-preset";
@@ -6931,7 +6971,7 @@
       selectBoss(boss);
     }
 
-    initClashPanel("view-clash1", CLASH_1_BOSSES, 114, 8);
+    initClashPanel("view-clash1", CLASH_1_BOSSES, 114, 8, 6, null, getClash1Rotation());
     const CLASH_2_REWORK_ROWS = CLASH_2_ROWS.map(([stage, level, , ...stats]) =>
       [stage, level, CLASH_2_REWORK_HP[stage - 1], ...stats]);
     initClashPanel("view-clash2", [
