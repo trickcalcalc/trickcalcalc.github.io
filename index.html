@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=b79f1a49c4e372c301e1ede4ee5a8ea009ea3e907623e71a28b54167465c55d9 -->
+<!-- build_calc.py | edit src/ | sha256=570399d83eb8de1e4f1f1deafbf5ec0ba4c1209660f8cee86afd971a9a23bff7 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -7438,14 +7438,11 @@ function renderSkills(r){
    const mark=estimated?'≈ ':''
    return cell+'<strong>'+mark+fmt(value)+unit+'</strong><small>'+(diff?mark+(diff>0?'+':'')+fmt(diff)+(unit==='%'?'%p':unit):'—')+'</small></div>'
  }).join('')
- const note=!missing?'트릭컬 가이드 공개 자료 기준 · 일반 전투':approximate?'≈ 참고값의 자릿수에 맞춰 반올림한 선형 추정치입니다. 실제 게임 수치와 다를 수 있습니다.':'이 레벨의 자료가 없는 항목은 미확인으로 표시합니다.'
- box.querySelector('.values').innerHTML=rows.length?'<div><small>효과</small><small>Lv. '+v+'</small><small>Lv. 1 대비</small></div>'+values+'<small>'+note+'</small>':'<small>레벨별 수치 미확인</small>'
+ const note=!missing?'':approximate?'≈ 참고값의 자릿수에 맞춰 반올림한 선형 추정치입니다. 실제 게임 수치와 다를 수 있습니다.':'이 레벨의 자료가 없는 항목은 미확인으로 표시합니다.'
+ box.querySelector('.values').innerHTML=rows.length?'<div><small>효과</small><small>Lv. '+v+'</small><small>Lv. 1 대비</small></div>'+values+(note?'<small>'+note+'</small>':''):'<small>레벨별 수치 미확인</small>'
  }
  update(state[i])
  })
- card.insertAdjacentHTML('beforeend','<p><a target="_blank" rel="noopener" href="'+esc(r.url)+'">스킬 상세 설명 ↗</a></p>')
- const ref=r.levelSource 
- if(ref)card.insertAdjacentHTML('beforeend','<a href="'+esc(ref)+'" target="_blank" rel="noopener">레벨별 대조 자료 ↗</a>')
 }
 
 
