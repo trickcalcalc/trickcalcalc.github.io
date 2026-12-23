@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=ec2952288677843cf5aaef095e63cfcc66046fb801225ae639b8a49e0de4ccce -->
+<!-- build_calc.py | edit src/ | sha256=c06efadd5838b0a327d34b9b6c70dd8db89672055670e7b94746d37b1e9e8e1c -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -4677,22 +4677,20 @@
       const defaultId = isBeforeSwitch ? "prev" : "next";
       cfRotSelectedId = defaultId;
 
-      // 현재 진행 중인 로테이션이 항상 왼쪽 첫 탭으로 오도록 정렬 및 라벨 동적 갱신
-      const rots = CLONE_ROTATIONS.rotations.map(r => {
-        if (r.id === "prev") {
-          return {
+      // 12/31 11:00 이전에는 현재+다음 2개 탭 표시, 12/31 11:00 이후에는 지난 로테이션을 자동 제외하고 신규 로테이션만 표시
+      const rots = isBeforeSwitch
+        ? CLONE_ROTATIONS.rotations.map(r => ({
             ...r,
-            label: isBeforeSwitch ? "현재 (~12/31 10:59)" : "이전 (~12/31 10:59)",
-            isCurrent: isBeforeSwitch
-          };
-        }
-        return {
-          ...r,
-          label: isBeforeSwitch ? "다음 (12/31 11:00-)" : "현재 (12/31 11:00-)",
-          isCurrent: !isBeforeSwitch
-        };
-      });
-      if (!isBeforeSwitch) rots.reverse();
+            label: r.id === "prev" ? "현재 (~12/31 10:59)" : "다음 (12/31 11:00-)",
+            isCurrent: r.id === "prev"
+          }))
+        : CLONE_ROTATIONS.rotations
+            .filter(r => r.id === "next")
+            .map(r => ({
+              ...r,
+              label: "현재 (12/31 11:00-)",
+              isCurrent: true
+            }));
 
       const badge = $("cfRotBadge");
       if (badge) {
@@ -4712,6 +4710,8 @@
 
       function renderTabs() {
         tabsEl.innerHTML = "";
+        tabsEl.hidden = rots.length <= 1;
+        if (rots.length <= 1) return;
         for (const r of rots) {
           const b = document.createElement("button");
           b.type = "button";
