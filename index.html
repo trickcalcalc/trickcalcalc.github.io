@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=80cbd6d735ed9180cccf6bd40bbc6e8b463fc0b4f8bec8d15f549be8aad2ac39 -->
+<!-- build_calc.py | edit src/ | sha256=72251a9b5ba4663be1dbce8d65edead25c469ede88dd5945298bbdacb049b9c9 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -6443,6 +6443,17 @@
         if (!Number.isFinite(n)) return;
         el.value = display(el.value, el.classList.contains("goal-delta"));
       });
+      const optJumpNav = $("view-opt").querySelector(".opt-jump");
+      if (optJumpNav) {
+        optJumpNav.addEventListener("click", (e) => {
+          const a = e.target.closest('a[href^="#"]');
+          if (!a) return;
+          e.preventDefault();
+          const targetId = (a.getAttribute("href") || "").slice(1);
+          const target = targetId ? $(targetId) : null;
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
       const navShell = document.querySelector(".mobile-nav-shell");
       if (navShell) {
         new ResizeObserver(() => $("view-opt").style.setProperty("--opt-nav-height", navShell.offsetHeight + "px")).observe(navShell);
