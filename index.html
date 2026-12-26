@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=c06efadd5838b0a327d34b9b6c70dd8db89672055670e7b94746d37b1e9e8e1c -->
+<!-- build_calc.py | edit src/ | sha256=80cbd6d735ed9180cccf6bd40bbc6e8b463fc0b4f8bec8d15f549be8aad2ac39 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -545,144 +545,253 @@
 
     .field { margin-bottom: 13px; }
     .field:last-child { margin-bottom: 0; }
-    .opt-input-card { word-break: keep-all; }
-    .opt-input-card .field { margin-bottom: 10px; }
-    .opt-input-card label, .opt-input-card .btn-preset { line-height: 1.35; }
-    .opt-input-card .note { line-height: 1.55; }
-    .opt-block {
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 12px;
-      margin-bottom: 10px;
+    :root { --opt-purple: #7549b4; --opt-green: #007653; --opt-warn: #995007; }
+    :root[data-resolved-theme="dark"] { --opt-purple: #c5a2ff; --opt-green: var(--ok); --opt-warn: var(--warn); }
+    #view-opt {
+      box-sizing: border-box;
+      container: opt / inline-size;
+      --panel: var(--card);
+      --line: var(--border);
+      --muted: var(--sub);
+      --blue: var(--accent);
+      --purple: var(--opt-purple);
+      --green: var(--opt-green);
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      details { background: transparent; border: none; padding: 0; margin: 0; border-radius: 0; }
+      summary { font-weight: 500; }
+      * { box-sizing: border-box; min-width: 0; }
+      #optInputArea, #optResultArea, #optGrowthResult, #optGoalResult {
+        scroll-margin-top: calc(var(--opt-nav-height, 0px) + 12px);
+      }
+      @media (max-width: 1079px) {
+        #optInputArea, #optResultArea, #optGrowthResult, #optGoalResult {
+          scroll-margin-top: calc(var(--opt-nav-height, 0px) + env(safe-area-inset-top, 0px) + 10px);
+        }
+      }
+      h2, h3, p { margin: 0; }
+      h2 { font-size: 17px; }
+      h3 { font-size: 14px; }
+      .head, .row, .dealer-top, .growth-actions, .split-labels, .road-allocation, .buff-time, .hero-top, .check, .config-line, .compare {
+        display: flex; align-items: center; gap: 8px; justify-content: space-between;
+      }
+      .opt-jump, .hide, .unit, :empty.warn, :empty.error, .share .track, #optWeightHint { display: none !important; }
+      .layout, .content-config, .grid3, .grid2, .goal-fields, .goal-field, .settings { display: grid; gap: 12px; }
+      .layout { grid-template-columns: minmax(340px, 410px) minmax(0, 1fr); align-items: start; gap: 18px; }
+      .card { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 17px; border: 1px solid var(--border); }
+      .controls { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; padding: 12px 16px; flex-wrap: wrap; position: relative; }
+      .boss { display: grid; grid-template-columns: auto minmax(108px, 1fr) minmax(102px, 1fr); align-items: center; gap: 10px; flex: 1 1 300px; }
+      .boss select { font-size: 14px; font-weight: 600; padding: 8px; }
+      #optBattle { flex: 1 1 auto; }
+      #optBattle[open] { flex-basis: 100%; }
+      .config-line { list-style: none; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+      .config-line::-webkit-details-marker { display: none; }
+      .config-line em { color: var(--blue); font-style: normal; font-weight: bold; }
+      #optBattle[open] em { font-size: 0; }
+      #optBattle[open] em::after { content: "접기 −"; font-size: 13px; }
+      #optAlpha { max-width: 92px; }
+      #optAlphaRange { padding: 0; accent-color: var(--blue); cursor: pointer; margin-top: 0; height: auto; }
+      .settings { grid-template-columns: 1fr 1fr; gap: 26px; padding-top: 16px; border-top: 1px solid var(--line); margin-top: 14px; }
+      .content-config { grid-template-columns: 1.3fr 1fr; }
+      button, input, select { font: inherit; color: inherit; border: 1px solid transparent; border-radius: 7px; padding: 8px 10px; }
+      button, select, summary, input[type="checkbox"] { cursor: pointer; }
+      button { background: var(--surface-2); font-weight: 600; font-size: 13px; white-space: nowrap; }
+      button:hover, summary:hover { color: var(--text); background-color: var(--header-bg); }
+      button:disabled { opacity: .45; cursor: default; }
+      input, select { background: var(--surface-2); width: 100%; border-color: var(--border-strong); color: var(--text); font-size: 15px; }
+      input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+      input[type="checkbox"] { width: auto; accent-color: var(--blue); }
+      label, small, .muted, .hint, summary, .result-scope, .current, .compare, .share { color: var(--muted); font-size: 13px; }
+      label { display: block; margin-bottom: 0; }
+      label > input, label > select { margin-top: 4px; }
+      .hint, .result-scope, .current, small { font-size: 12px; }
+      .hint, .spaced, .note, .summary-card p, .alpha-box label { margin-top: 10px; }
+      .seg, .tabs, .presets { display: flex; gap: 3px; }
+      .seg, .tabs { background: var(--surface-2); padding: 3px; border-radius: 9px; }
+      .seg button, .tabs button, .presets button, .remove, .compact, .goal-row button { background: none; color: var(--muted); padding: 5px 10px; }
+      .seg button { flex: 1 0 auto; }
+      .tabs button, .presets button { flex: 1; }
+      #optDurationPresets button { flex: 1 0 auto; }
+      #optDurationPresets { flex-wrap: wrap; }
+      button.on, .seg button:hover, .tabs button:hover, .presets button:hover, .compact:hover, .goal-row button:hover {
+        background: var(--accent-bg); color: var(--accent);
+      }
+      .tabs button { font-size: 15px; padding: 9px; }
+      .presets { margin-top: 7px; }
+      .presets button { padding: 6px 3px; }
+      .buff-time { margin-top: 10px; }
+      .buff-time label:first-child { width: 45%; }
+      .check { justify-content: start; }
+      .check input { margin: 0; }
+      #optWeightArea { margin-top: 12px; }
+      #optWeightMode { background: none; padding: 0; gap: 16px; }
+      #optWeightMode button { flex: none; padding: 3px 0; border-radius: 0; border-bottom: 2px solid transparent; }
+      #optWeightMode button.on { border-color: transparent; background: none; border-bottom-color: var(--blue); }
+      .dealer, .section, .goal-row, .summary-card, .fold { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+      .dealer-top { margin-bottom: 4px; }
+      .dealer-top input { padding: 3px 0; background: none; border: none; font-weight: bold; flex: 1; }
+      .dealer-top input:hover { background: var(--surface-2); }
+      .remove { font-size: 18px; padding: 0 6px; }
+      .remove:hover, .loss { color: var(--error); }
+      .grid3 { grid-template-columns: 1fr 1fr .72fr; gap: 8px; }
+      .grid2, .goal-fields, .goal-field { grid-template-columns: 1fr 1fr; }
+      .dealer-types { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 7px; }
+      .alpha-box { margin-left: auto; }
+      .alpha-box[open] { width: 100%; }
+      .alpha-box summary { font-size: 12px; }
+      .alpha-box[open] input { max-width: 140px; margin-left: 8px; }
+      .btn-full { width: 100%; margin-top: 14px; color: var(--blue); background: transparent; border: 1px dashed var(--border-strong); }
+      .warn, .error { color: var(--opt-warn); font-size: 13px; margin-top: 10px; }
+      .error { padding: 10px; background: var(--warn-bg); border-radius: 8px; }
+      .invest { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+      #optDeltaPresets { flex: 1 1 285px; margin: 0; }
+      #optDeltaPresets button { font-size: 12px; }
+      #optResultArea > .card:first-of-type { border-top: 3px solid var(--blue); }
+      #optResultArea { container: result / inline-size; }
+      @container result (max-width: 560px) { .goal-fields { grid-template-columns: 1fr; } }
+      #optInputArea { container: entry / inline-size; }
+      .kind button { font-size: 12px; padding: 5px 8px; }
+      .kind button.on, .tabs button.on, #optDealerMode button.on, #optBuffMode button.on {
+        background: var(--surface); box-shadow: var(--shadow-sm); border-color: var(--accent-border);
+      }
+      .dealer:has(.grid2) { border: 0; padding: 0; }
+      .grid2 .unit { display: block !important; min-height: 16px; font-size: 12px; color: var(--muted); margin-top: 3px; text-align: right; }
+      .no-buff { margin-left: auto; }
+      .dealer-top .share small { font-size: 12px; color: var(--blue); font-weight: 700; }
+      .dealer-top .share small:not(:empty)::before { content: "비중 "; }
+      .dealer:has(.grid3) { padding-top: 10px; margin-top: 10px; }
+      .grid3 input { padding: 8px 6px; }
+      .invest-grid { font-size: 12px; }
+      .invest-grid .who { white-space: normal; overflow-wrap: anywhere; max-width: 130px; }
+      .invest-grid .who small { display: block; font-size: 11px; }
+      .invest-grid .better { font-weight: 750; color: var(--blue); border-bottom: 2px solid var(--blue); }
+      .invest-grid .better[data-label="치피만"] { color: var(--purple); border-bottom-color: var(--purple); }
+      .invest-grid .recommended { color: var(--green); font-weight: 700; }
+      .invest-grid td, .invest-grid th { padding: 9px 4px; }
+      @container result (max-width: 560px) {
+        .detail-grid, .detail-grid tbody { display: block; }
+        .detail-grid thead { display: none; }
+        .detail-grid tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+        .detail-grid td { grid-column: span 2; padding: 0; border: none; text-align: center; font-size: 12px; }
+        .detail-grid .who { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 4px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+        .detail-grid .who small { flex-shrink: 0; }
+        .detail-grid td[data-label]::before { display: block; content: attr(data-label); color: var(--muted); font-size: 11px; }
+        .detail-grid td:nth-last-child(-n+2) { grid-column: span 3; background: var(--surface-2); border-radius: 7px; padding: 4px; }
+        .invest-grid, .invest-grid tbody { display: block; }
+        .invest-grid thead { display: none; }
+        .invest-grid tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 2px; padding: 9px 0; border-top: 1px solid var(--line); }
+        .invest-grid td { grid-column: span 2; padding: 0; border: none; text-align: center; }
+        .invest-grid .who { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 5px; max-width: none; text-align: left; font-size: 13px; }
+        .invest-grid .who small { flex-shrink: 0; }
+        .invest-grid td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+        .invest-grid .who::before { display: none; }
+        .invest-grid td:has(.two-line), .invest-grid tr:not(:has(.recommended)) td[data-label] { grid-column: span 3; }
+        .invest-grid td:has(.two-line) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; background: var(--surface-2); border-radius: 7px; padding: 4px; }
+      }
+      .amount { display: flex; flex: 1 1 200px; align-items: center; justify-content: space-between; gap: 12px; color: var(--text); font-size: 15px; font-weight: bold; margin: 0; }
+      .amount input { width: 55%; margin: 0; text-align: right; font-size: 16px; }
+      .hero { margin: 14px 0 12px; padding: 18px; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--accent-bg); }
+      .gain { font-size: 31px; font-weight: 750; letter-spacing: -1px; }
+      .gain:not(.loss, .neutral), .positive { color: var(--green); }
+      .gain.neutral { color: var(--muted); }
+      .hero.goal-down { background: var(--error-bg); border-color: var(--error-border); }
+      .hero.goal-even { background: var(--surface-2); border-color: var(--line); }
+      #optMiniResult.loss { color: var(--error); }
+      .hero-top { flex-wrap: wrap; }
+      .hero-top b { font-size: 15px; }
+      .hero-top b small { display: block; font-weight: 500; }
+      .split, .road-split { display: flex; border-radius: 12px; overflow: hidden; height: 9px; margin: 14px 0 9px; }
+      .crit { background: var(--blue); }
+      .dmg { background: var(--purple); }
+      .crit-color, .compact, .goal-row button { color: var(--blue); }
+      .dmg-color { color: var(--purple); }
+      .split-labels { font-size: 19px; font-weight: bold; }
+      .split-labels span:last-child { text-align: right; }
+      .split-labels small { display: block; color: inherit; font-size: 13px; font-weight: 400; }
+      .result-scope { margin-top: 12px; }
+      .compare { justify-content: flex-start; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--accent-border); font-size: 12px; }
+      .compare small { margin-left: auto; }
+      .compare strong { color: var(--text); }
+      .growth-actions { margin: 16px 0; }
+      .growth-actions button:first-child { flex: 1; background: var(--btn-primary); color: var(--btn-text); }
+      .growth-actions button, .copybar button { padding: 10px 14px; }
+      .copybar { text-align: right; margin-top: 12px; }
+      .fold summary { font-size: 14px; color: var(--text); }
+      .summary-card { margin-top: 14px; box-shadow: none; padding: 0 4px; border: 0; background: none; font-size: 13px; }
+      .table-scroll { overflow: auto; margin-top: 10px; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+      th, td { text-align: right; padding: 9px 5px; border-bottom: 1px solid var(--line); }
+      th { font-weight: 400; color: var(--muted); }
+      td:first-child, th:first-child { text-align: left; }
+      .two-line, .detail-grid td:first-child small { display: grid; }
+      .active-row { background: var(--accent-bg); }
+      .road-split { height: 5px; margin: 4px 0; }
+      .road-allocation { gap: 18px; }
+      .current { grid-column: 1 / -1; }
+      .goal-field { gap: 5px; }
+      .goal-fields { margin-top: 6px; }
+      .goal-fields input { padding: 8px 5px; }
+      .goal-row button, .compact { padding: 5px; }
+      @container opt (max-width: 955px) {
+        .layout { grid-template-columns: minmax(320px, 43fr) minmax(0, 57fr); gap: 10px; }
+        .grid3 input { padding: 8px 5px; font-size: 14px; }
+        .goal-fields { grid-template-columns: 1fr; }
+        .card { padding: 14px; }
+        .summary-card { padding: 0; }
+        .settings { grid-template-columns: 1fr; }
+        .head, .row, .seg { flex-wrap: wrap; }
+      }
+      @container opt (max-width: 743px) {
+        .layout { grid-template-columns: 1fr; }
+        .opt-jump { display: block !important; text-align: right; margin: 4px 0 9px; }
+        .opt-jump a { color: var(--blue); text-decoration: none; font-size: 13px; }
+        .controls { padding: 10px; gap: 8px; margin-bottom: 8px; }
+        .boss { gap: 6px; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
+        .config-line { justify-content: space-between; font-size: 12px; }
+        .config-line span { flex: 1; }
+        .boss b { font-size: 13px; }
+        .boss select { font-size: 13px; padding: 8px 4px; }
+        #optMiniResult { font-size: 15px; color: var(--text); font-weight: bold; margin-right: 5px; }
+        .opt-jump.quick {
+          display: flex !important; align-items: center; justify-content: space-between;
+          border-bottom: 1px solid var(--line); position: sticky;
+          top: calc(var(--opt-nav-height, 0px) + env(safe-area-inset-top, 0px));
+          z-index: 4; padding: 6px 2px; background: var(--bg);
+        }
+        #optInputArea, #optResultArea, #optGrowthResult, #optGoalResult {
+          scroll-margin-top: calc(var(--opt-nav-height, 0px) + 46px + env(safe-area-inset-top, 0px));
+        }
+        .hero { padding: 14px; }
+        .split-labels { font-size: 16px; }
+        .gain { font-size: 26px; }
+        .tabs button { font-size: 14px; }
+        .grid3 input, .grid2 input { padding: 8px 5px; }
+        .seg button { padding: 6px 4px; font-size: 12px; min-height: 32px; }
+        .presets button { font-size: 12px; padding: 6px 0; min-height: 32px; }
+        .growth-actions button { padding: 10px 6px; }
+        .compare { gap: 10px; }
+        .content-config { gap: 6px; }
+        .dealer-types { gap: 4px; }
+        .hero-top b { font-size: 13px; }
+        .quick a { padding: 4px 0; }
+        .kind button { font-size: 12px; }
+        .goal-row button, .compact { min-height: 32px; }
+      }
+      @container opt (max-width: 346px) {
+        .card { padding: 10px; }
+        .grid3 { gap: 4px; }
+        .presets, .hero-top, .compare, .growth-actions { flex-wrap: wrap; }
+        .hero { padding: 10px; }
+        .amount { font-size: 13px; }
+      }
     }
-    .opt-block-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .opt-block-title {
-      font-size: .78rem;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -.01em;
-    }
-    .opt-2col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .opt-2col label {
-      font-size: .75rem;
-      margin-bottom: 4px;
-    }
-    .opt-2col .stat-input {
-      padding: 8px 10px;
-      font-size: .9rem;
-    }
-    .opt-2col .num-suffix {
-      font-size: .7rem;
-      right: 8px;
-    }
-    .opt-subpanel {
-      margin-top: 9px;
-      padding-top: 9px;
-      border-top: 1px dashed var(--border);
-    }
-    #optAlphaChips {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
-      margin-top: 7px;
-    }
-    #optAlphaChips .chip-btn {
-      padding: 5px 2px;
-      font-size: .71rem;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .opt-result-3col {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .opt-result-3col .stat .v { font-size: .96rem; }
-    .opt-result-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 3px;
-      margin-bottom: 12px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-    }
-    .opt-rtab-btn {
-      padding: 7px 8px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--sub);
-      font-size: .8rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background .14s, color .14s, border-color .14s;
-    }
-    .opt-rtab-btn:hover { color: var(--text); }
-    .opt-rtab-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      border-color: var(--accent-border);
-      box-shadow: var(--shadow-sm);
-    }
-    .opt-growth-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-    }
-    .opt-growth-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .opt-growth-chips .chip-btn {
-      padding: 4px 8px;
-      font-size: .73rem;
-    }
-    .opt-growth-custom {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .opt-growth-custom input {
-      width: 112px;
-      padding: 5px 8px;
-      font-size: .8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 700;
-      text-align: right;
-    }
-    .opt-result-3col .stat.best {
-      border-color: var(--accent-border);
-      background: var(--accent-bg);
-    }
-    @media (max-width: 560px) {
-      .opt-result-3col { grid-template-columns: 1fr; }
+    @media (max-width: 1079px) {
+      #view-opt input[type="text"],
+      #view-opt input[type="number"],
+      #view-opt select {
+        font-size: 16px;
+      }
     }
 
     /* 픽업 토글 & 체크 */
@@ -2405,290 +2514,144 @@
       </div>
     </section>
     <section id="view-opt" class="tab-view">
-      <div class="tool-grid">
-        <!-- 좌측: 입력 (3단 그룹) -->
-        <div class="card opt-input-card">
-          <!-- ① 내 스탯 (2열 나란히) -->
-          <div class="opt-block">
-            <div class="opt-block-head">
-              <span class="opt-block-title">① 내 최종 스탯 <span class="sub-label" id="optSumInline">(합계 240.0만)</span></span>
-              <button type="button" class="chip-btn" id="optSyncDepth" style="padding:3px 8px;font-size:.71rem">1탭 불러오기</button>
+      <div class="card controls">
+        <div class="boss">
+          <b>상대 보스</b>
+          <select id="optContent" aria-label="콘텐츠">
+            <option value="deepsea">심해</option>
+            <option value="clash1">대충돌 1.0</option>
+            <option value="clash2">대충돌 2.0</option>
+            <option value="frontier" selected>프론티어</option>
+            <option value="manual">직접 입력</option>
+          </select>
+          <select id="optStage" aria-label="난이도 및 단계"></select>
+        </div>
+        <details id="optBattle">
+          <summary class="config-line"><span id="optBattleText"></span><em>세부 설정 ＋</em></summary>
+          <div class="settings">
+            <div>
+              <div class="content-config">
+                <label>적 치저·치피저<input id="optRes" class="formatted" type="text" inputmode="numeric"><span class="unit" id="optResUnit"></span></label>
+                <label>보정계수 t<input id="optT" type="number" min="0" max="10" step=".01"></label>
+              </div>
+              <div id="optPresetHint" class="hint"></div>
             </div>
-            <div class="opt-2col">
-              <div>
-                <label for="optX1">치명타 (x₁)</label>
-                <div class="num-wrap">
-                  <input type="text" id="optX1" class="stat-input" value="1,200,000" inputmode="numeric" autocomplete="off">
-                  <span class="num-suffix" id="optX1Suffix"></span>
+            <div>
+              <div class="head">
+                <h3>신비 효과</h3>
+                <div class="seg" id="optBuffMode">
+                  <button type="button" data-buff="off">미편성</button>
+                  <button type="button" data-buff="auto" class="on">비비(신성)</button>
+                  <button type="button" data-buff="direct">직접</button>
                 </div>
               </div>
-              <div>
-                <label for="optX2">치명피해 (x₂)</label>
-                <div class="num-wrap">
-                  <input type="text" id="optX2" class="stat-input" value="1,200,000" inputmode="numeric" autocomplete="off">
-                  <span class="num-suffix" id="optX2Suffix"></span>
+              <div id="optBuffAuto">
+                <div class="buff-time">
+                  <label>전투 시간(초)<input id="optDuration" type="number" min="1" max="3600" step="1" value="240"></label>
+                  <label class="check"><input id="optSilvia" type="checkbox" checked> 실비아 쿨감 적용</label>
                 </div>
               </div>
+              <div class="presets" id="optDurationPresets">
+                <button type="button" data-duration="120">2분</button>
+                <button type="button" data-duration="180">3분</button>
+                <button type="button" data-duration="240" class="on">4분</button>
+                <button type="button" data-burst="1">폭딜 예시 70%</button>
+              </div>
+              <div id="optBuffDirect" class="hide">
+                <label for="optAlpha">신비 구간 기본 피해 비중 (%)</label>
+                <div class="row">
+                  <input type="range" id="optAlphaRange" aria-label="공통 신비 비중" min="0" max="100" step="0.1" value="70">
+                  <input id="optAlpha" type="number" min="0" max="100" step=".1" value="70">
+                </div>
+              </div>
+              <p class="hint" id="optBuffHint"></p>
             </div>
           </div>
+        </details>
+      </div>
 
-          <!-- ② 상대 보스 기준 (콘텐츠 → y·t 연동) -->
-          <div class="opt-block">
-            <div class="opt-block-head">
-              <span class="opt-block-title">② 상대 보스 기준</span>
-              <span class="unit-hint" id="optTHint">t = 0.20</span>
-            </div>
-            <div class="chip-row" id="optTChips" style="margin-top:0">
-              <button type="button" class="chip-btn active" data-content="deepsea">심해</button>
-              <button type="button" class="chip-btn" data-content="clash1">대충돌1</button>
-              <button type="button" class="chip-btn" data-content="clash2">대충돌2</button>
-              <button type="button" class="chip-btn" data-content="frontier">프론티어</button>
-            </div>
-            <div class="sub-label" id="optTDiffLabel" style="margin-top:5px;font-weight:700;color:var(--text)">심해 200m (치명/치피 전 수심 고정)</div>
-            <div id="optTSliderWrap" style="margin-top:6px">
-              <input type="range" id="optT" min="0" max="2" step="0.01" value="0.20" disabled>
-            </div>
-            <div style="margin-top:8px">
-              <label for="optY" style="font-size:.75rem;margin-bottom:4px">적 치저 · 치피저 (y)</label>
-              <div class="num-wrap">
-                <input type="text" id="optY" class="stat-input" value="648,669" inputmode="numeric" autocomplete="off" style="padding:8px 10px;font-size:.9rem">
-                <span class="num-suffix" id="optYSuffix"></span>
+      <nav class="opt-jump quick" aria-label="계산기 바로가기">
+        <a href="#optInputArea">현재 스탯</a>
+        <a href="#optResultArea">배분 · 목표</a>
+        <a href="#optGrowthResult" id="optJumpGain"><span id="optMiniResult"></span> 결과 ↓</a>
+      </nav>
+
+      <div class="layout">
+        <aside class="stack" id="optInputArea">
+          <section class="card">
+            <div class="head">
+              <h2 id="optStatsTitle">내 최종 스탯</h2>
+              <div class="seg" id="optDealerMode">
+                <button type="button" data-mode="single" class="on">1명</button>
+                <button type="button" data-mode="multi">파티</button>
               </div>
             </div>
-            <details style="margin-top:8px">
-              <summary style="font-size:.75rem;padding:6px 9px">전체 난이도 펼치기</summary>
-              <div class="chip-row" id="optTStageList" style="margin-top:7px;max-height:160px;overflow-y:auto"></div>
+            <div id="optWeightArea">
+              <div class="seg" id="optWeightMode">
+                <button type="button" data-weight="absolute" class="on">실측 피해 (억)</button>
+                <button type="button" data-weight="relative">피해 비중</button>
+              </div>
+              <p class="hint" id="optWeightHint"></p>
+            </div>
+            <p id="optCurrentCutSummary" class="warn warn-summary" role="status"></p>
+            <div id="optDealers"></div>
+            <button type="button" id="optAddDealer" class="btn-full">+ 딜러 추가 (최대 5명)</button>
+            <details class="section" id="optOtherArea">
+              <summary class="muted" style="cursor:pointer">기타 피해 (선택) <span id="optOtherShare" class="chip"></span></summary>
+              <label id="optOtherLabel" class="spaced">기타 실측 피해 (억)<input id="optOther" class="formatted" type="text" inputmode="decimal" value="0"></label>
+              <p class="hint">선택하지 않은 사도의 피해를 포함하되, 이 피해는 변하지 않는다고 가정합니다. 실제로 같이 증가한다면 팀 상승률은 이 결과와 달라집니다.</p>
             </details>
-          </div>
+            <details class="section muted">
+              <summary>스탯 및 신비 적용 안내</summary>
+              <p class="hint">실측 피해(억)는 합계에 맞춰 자동 환산하며 피해 비중과 따로 저장합니다. 장비·보드·스펠 등이 반영된 전투 스탯을 입력하세요. 저·고학년 스킬의 직접 타격이 주력이면 스킬 주력을, 강화 평타·패시브·일반 스킬이 주력이면 평타 주력을 선택하세요.</p>
+            </details>
+          </section>
+        </aside>
 
-          <!-- ③ 전투 환경 (비비 A2 · 실비아) -->
-          <div class="opt-block" style="margin-bottom:8px">
-            <div class="opt-block-head">
-              <span class="opt-block-title">③ 전투 환경</span>
+        <section class="stack" id="optResultArea">
+          <section class="card">
+            <div class="tabs" id="optTabs">
+              <button type="button" data-tab="growth" class="on">추천 배분</button>
+              <button type="button" data-tab="goal">목표 스탯 비교</button>
             </div>
-            <div class="preset-grid" style="grid-template-columns:1fr 1fr;gap:6px">
-              <button type="button" class="btn-preset" id="optModeNormal" style="padding:7px 6px;font-size:.77rem">평시 (확정 치명 없음)</button>
-              <button type="button" class="btn-preset active" id="optModeShinbi" style="padding:7px 6px;font-size:.77rem">비비(신성) A2 편성</button>
-            </div>
+            <div id="optError" class="error" role="alert" aria-live="polite"></div>
 
-            <div class="opt-subpanel" id="optAlphaField">
-              <div class="label-row" style="margin-bottom:7px">
-                <span class="sub-label" style="font-weight:700;color:var(--text)">실비아 <span id="optSilviaCdHint" class="sub-label">(초청객 쿨감 35% · 비비 39초)</span></span>
-                <div class="chip-row" id="optSilviaToggle" style="margin-top:0;gap:4px">
-                  <button type="button" class="chip-btn active" data-silvia="1" aria-pressed="true" style="padding:2px 8px;font-size:.71rem">편성</button>
-                  <button type="button" class="chip-btn" data-silvia="0" aria-pressed="false" style="padding:2px 8px;font-size:.71rem">미편성</button>
+            <div id="optGrowthPanel">
+              <div class="invest">
+                <label class="amount">추가 스탯<input id="optDelta" class="formatted" type="text" inputmode="numeric" value="100,000"><span id="optDeltaUnit" class="unit"></span></label>
+                <div class="presets" id="optDeltaPresets">
+                  <button type="button" data-delta="10000">+1만</button>
+                  <button type="button" data-delta="50000">+5만</button>
+                  <button type="button" data-delta="100000" class="on">+10만</button>
+                  <button type="button" data-delta="200000">+20만</button>
+                  <button type="button" data-delta="500000">+50만</button>
+                  <button type="button" data-delta="1000000">+100만</button>
                 </div>
               </div>
-              <div id="optAlphaControls">
-                <div class="label-row">
-                  <label for="optAlpha" style="font-size:.75rem;margin-bottom:2px">버프 구간 딜 비중 (α)</label>
-                  <span class="unit-hint" id="optAlphaHint">51.7% (2분 균등)</span>
-                </div>
-                <input type="range" id="optAlpha" min="0" max="95" step="0.1" value="51.7">
-              </div>
-              <div id="optTimeControls" hidden>
-                <div class="label-row">
-                  <label for="optBattleTime" style="font-size:.75rem;margin-bottom:2px">플레이 시간</label>
-                  <output class="unit-hint" id="optTimeHint" for="optBattleTime"></output>
-                </div>
-                <input type="range" id="optBattleTime" min="1" max="120" step="1" value="120">
-                <div class="sub-label" id="optTimeBuff"></div>
-              </div>
-              <div id="optAlphaChips">
-                <button type="button" class="chip-btn" data-short>~2분</button>
-                <button type="button" class="chip-btn active" data-duration="120" data-alpha="51.7">2분</button>
-                <button type="button" class="chip-btn" data-duration="180" data-alpha="55.6">3분</button>
-                <button type="button" class="chip-btn" data-duration="240" data-alpha="58.3">4분</button>
-                <button type="button" class="chip-btn" data-burst="1" title="리뉴아 고학년 등을 통한 버프 구간 폭딜 연계 시 사용합니다.">폭딜</button>
-              </div>
-              <div class="sub-label" id="optBurstNote" style="margin-top:6px;font-size:.71rem">※ 폭딜: 리뉴아 고학년 등을 통한 버프 구간 연계 시 사용합니다.</div>
+              <div id="optGrowthResult"></div>
             </div>
-          </div>
 
-          <details>
-            <summary style="font-size:.74rem;padding:6px 10px">계산 기준 안내</summary>
-            <p class="note" style="margin-top:6px">
-              • 장비·스펠 포함 최종 치명타와 치명피해의 합(S)을 고정하고, 3구간 실제 곡선(저항 컷 미달 시 급락 포함)으로 기대 배율을 비교합니다.<br>
-              • 비비(신성) A2 사이클은 첫 시전 30초(시작 쿨 50%), 지속 25초, 이후 쿨타임 <b>39초(실비아 초청객 쿨감 35%)</b> / <b>60초(미편성)</b> 기준입니다.<br>
-              • <b>폭딜</b> 프리셋은 리뉴아 고학년 등을 통해 비비(신성) 버프 구간에 화력을 집중 연계할 때 사용합니다.
-            </p>
+            <div id="optGoalPanel" class="hide">
+              <div class="head spaced">
+                <h2>딜러별 목표 스탯</h2>
+                <div class="row">
+                  <button type="button" class="compact" id="optCopyAll">현재값 전체 복사</button>
+                  <button type="button" class="compact" id="optApplyBest">추천 배분 적용</button>
+                </div>
+              </div>
+              <div class="goal-list" id="optGoals"></div>
+              <p class="hint">현재 스탯을 바꿔도 목표값은 유지됩니다.</p>
+              <div id="optGoalResult"></div>
+            </div>
+          </section>
+
+          <details class="summary-card">
+            <summary>계산 기준과 적용 조건</summary>
+            <p class="muted">공용 보드 성장량은 선택한 모든 딜러의 최종 스탯에 똑같이 더합니다. 각 딜러의 치명 기대 배율을 현재 대비 목표 또는 투자 후 배율로 환산한 뒤, 현재 실측 피해 비중으로 가중합합니다.</p>
+            <div class="note spaced">팀 피해 증가율 = Σ (현재 실측 딜 비중 × 딜러별 기대 배율 변화율)<br>스킬 주력은 전투 중 피해가 고르게 발생한다고 보고 신비 가동률을 적용합니다. 폭딜이 특정 구간에 몰리면 신비 적용률을 직접 지정할 수 있습니다. 평타 주력은 항상 0%로 계산합니다.</div>
+            <p class="hint">공격력, 방어, 스킬 회전, 기타 버프 및 전투 상황은 동일하다고 가정합니다. 결과는 치명 관련 기대 피해 변화량이며 실전 총 피해의 확정값은 아닙니다.</p>
           </details>
-        </div>
-
-        <!-- 우측: 결과 (2탭 전환: 합계 재배분 / 추가 성장 방향) -->
-        <div class="card result-card">
-          <div class="opt-result-tabs" role="tablist" aria-label="최적 배분 분석 모드">
-            <button type="button" class="opt-rtab-btn active" data-opt-view="growth" role="tab" aria-selected="true">추가 성장 방향 (+Δ)</button>
-            <button type="button" class="opt-rtab-btn" data-opt-view="rebalance" role="tab" aria-selected="false">합계 재배분 (고정 S)</button>
-          </div>
-
-          <!-- 탭 1: 합계 재배분 -->
-          <div id="optRebalancePanel" hidden>
-            <div class="result-section">
-              <div class="rs-title">
-                <span class="rs-title-left">
-                  <span class="dot" style="background:#2c5aa0"></span>
-                  <span id="optResultTitle">비비(신성) A2 배분 비교</span>
-                </span>
-                <span class="tag" id="optBudgetTag">합계 240.0만</span>
-              </div>
-
-              <div class="judge-box" id="optCompareBox" style="margin-top:0">
-                <div>
-                  <div class="title" id="optCompareTitle">-</div>
-                  <div class="sub" id="optCompareSub">-</div>
-                </div>
-                <div class="val" id="optCompareVal">-</div>
-              </div>
-
-              <div class="opt-result-3col">
-                <div class="stat">
-                  <div class="k">추천 치명타 (x₁*)</div>
-                  <div class="v" id="optRecX1">-</div>
-                  <div class="s" id="optRecX1Sub">-</div>
-                </div>
-                <div class="stat">
-                  <div class="k">추천 치명피해 (x₂*)</div>
-                  <div class="v" id="optRecX2">-</div>
-                  <div class="s" id="optRecX2Sub">-</div>
-                </div>
-                <div class="stat">
-                  <div class="k">최적 기대 배율</div>
-                  <div class="v" id="optBestMult">-</div>
-                  <div class="s" id="optBestSub">-</div>
-                </div>
-              </div>
-
-              <div class="info-banner" id="optWarnBanner" hidden style="margin-top:10px"></div>
-            </div>
-
-            <div class="result-section">
-              <div class="rs-title">
-                <span class="rs-title-left">
-                  <span class="dot" style="background:#27ae60"></span>
-                  동일 합계(S) 비율별 기대 배율 비교
-                </span>
-                <span class="sub-label" id="optTableSub">-</span>
-              </div>
-
-              <div class="table-x-wrap">
-                <table class="pct-table">
-                  <thead>
-                    <tr>
-                      <th>비율 (치명:치피)</th>
-                      <th>치명 / 치피</th>
-                      <th>기대 배율</th>
-                      <th>1:1 대비</th>
-                    </tr>
-                  </thead>
-                  <tbody id="optTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- 탭 2: 추가 성장 방향 (+Δ) -->
-          <div id="optGrowthPanel">
-            <div class="result-section">
-              <div class="rs-title">
-                <span class="rs-title-left">
-                  <span class="dot" style="background:#2c5aa0"></span>
-                  <span id="optGrowthTitle">현재 스탯 기준 추가 성장 방향</span>
-                </span>
-                <span class="tag" id="optGrowthTag">+10.0만 기준</span>
-              </div>
-
-              <div class="opt-growth-bar">
-                <div class="opt-growth-chips" id="optGrowthChips">
-                  <button type="button" class="chip-btn" data-delta="10000">+1만</button>
-                  <button type="button" class="chip-btn" data-delta="50000">+5만</button>
-                  <button type="button" class="chip-btn active" data-delta="100000">+10만</button>
-                  <button type="button" class="chip-btn" data-delta="200000">+20만</button>
-                  <button type="button" class="chip-btn" data-delta="500000">+50만</button>
-                  <button type="button" class="chip-btn" data-delta-pct="10">합계 +10%</button>
-                </div>
-                <div class="opt-growth-custom">
-                  <span class="sub-label" style="font-size:.73rem">Δ</span>
-                  <input type="text" id="optGrowthDelta" value="100,000" inputmode="numeric" autocomplete="off" aria-label="추가 투자 스탯">
-                </div>
-              </div>
-
-              <div class="judge-box" id="optGrowthJudgeBox" style="margin-top:0">
-                <div>
-                  <div class="title" id="optGrowthJudgeTitle">-</div>
-                  <div class="sub" id="optGrowthJudgeSub">-</div>
-                </div>
-                <div class="val" id="optGrowthJudgeVal">-</div>
-              </div>
-
-              <div class="opt-result-3col">
-                <div class="stat" id="optGrowCardCrit">
-                  <div class="k">치명타 전액 (+Δ / +0)</div>
-                  <div class="v" id="optGrowCritVal">-</div>
-                  <div class="s" id="optGrowCritSub">-</div>
-                </div>
-                <div class="stat" id="optGrowCardCdmg">
-                  <div class="k">치명피해 전액 (+0 / +Δ)</div>
-                  <div class="v" id="optGrowCdmgVal">-</div>
-                  <div class="s" id="optGrowCdmgSub">-</div>
-                </div>
-                <div class="stat" id="optGrowCardBest">
-                  <div class="k">추가분 최적 분할</div>
-                  <div class="v" id="optGrowBestVal">-</div>
-                  <div class="s" id="optGrowBestSub">-</div>
-                </div>
-              </div>
-
-              <div class="info-banner" id="optGrowthWarn" hidden style="margin-top:10px"></div>
-            </div>
-
-            <div class="result-section">
-              <div class="rs-title">
-                <span class="rs-title-left">
-                  <span class="dot" style="background:#27ae60"></span>
-                  추가 투자 규모별 성장 로드맵
-                </span>
-                <span class="sub-label" id="optGrowthRoadSub">기존 스탯 유지 · +Δ만 분배</span>
-              </div>
-
-              <div class="table-x-wrap">
-                <table class="pct-table">
-                  <thead>
-                    <tr>
-                      <th>추가 Δ</th>
-                      <th>추천 투자 (치명 / 치피)</th>
-                      <th>기대 배율</th>
-                      <th>상승률</th>
-                      <th>방향</th>
-                    </tr>
-                  </thead>
-                  <tbody id="optGrowthTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="result-section" style="padding-top:0;border-top:0">
-            <details>
-              <summary>⚔️ 공격 측 치명 vs 치피 투자 전략 요약</summary>
-              <p class="note" style="margin-top:8px">
-          • <b>기본 수렴 기준:</b> 저항 75 이상에서 치명타는 저항 +1,182, 치명피해는 저항 +10,125부터입니다. 전투 중 최종 정수 스탯을 기준으로 비교합니다.<br>
-                • <b>비비(신성) A2 편성:</b> 버프 중 확정 치명타가 터지므로 치명타는 수렴 컷에 주차하고 <b>치명피해 위주</b>로 투자하는 것이 유리합니다. (폭딜 연계일수록 치피 비중 확대)<br>
-                • <b>고스탯 포화 구간:</b> 양쪽 모두 저항 컷을 크게 넘기면 치명·치피 효율이 둔화되므로, 추가 성장은 <b>공격력·피증</b>으로 돌리는 편이 낫습니다.
-              </p>
-            </details>
-
-            <details style="margin-top:6px">
-              <summary>🛡️ 방어 측 치저 vs 치피저 투자 전략 요약</summary>
-              <p class="note" style="margin-top:8px">
-                • <b>핵심 원칙:</b> 치저·치피저에 반반 투자하면 양쪽 다 뚫려 치확·치피가 동시에 급등하므로 <b>한쪽 올인</b>이 필수입니다.<br>
-                • <b>줘팸터(PvP) 극초반 속도전:</b> 30초 비비(신성) 발동 전 승부가 나므로 <b>치명저항 올인</b>으로 적 치확 <code>0%</code> 억제(<code>x1.00</code> 평타화)가 유리.
-              </p>
-            </details>
-
-            <button type="button" class="btn-copy" id="btnCopyOpt">📋 추가 성장 방향 텍스트 복사</button>
-          </div>
-        </div>
+        </section>
       </div>
     </section>
 
@@ -3135,7 +3098,7 @@
     </div>
     <div class="footer" id="footerCombat" hidden>
       ※ 일반 치명타 확률은 난이도 보정 전후에 각각 1%에서 80% 사이로 제한됩니다. 확정 치명타와 면역은 별도 판정입니다.
-      <div id="footerAllocation" hidden>※ 치명타와 치명피해의 합을 고정한 참고값입니다. 비비(신성) A2+ 편성 시 저항 컷을 넘긴 뒤 치명피해에 더 투자하는 편이 유리한 구간을 확인할 수 있습니다.</div>
+      <div id="footerAllocation" hidden>※ 추가 스탯 배분 및 목표 스탯 비교는 치명 관련 기대 피해 변화량 기준이며, 비비(신성) A2 신비 효과는 저·고학년 직접 피해에만 적용됩니다.</div>
     </div>
     <div style="text-align:center;margin-top:12px">
       <img
@@ -5730,19 +5693,6 @@
     });
 
     // ===== TAB 3: 치명 · 치명피해 최적 배분 =====
-    let optShinbi = true;
-    let optContent = "deepsea";
-    let optShortBattle = false;
-    const optContentVals = { deepsea: 200, clash1: 30, clash2: 24, frontier: 14 };
-    let optImportedDeepsea = "";
-    const optDefaultDurationByContent = { deepsea: 120, clash1: 180, clash2: 180, frontier: 240 };
-    let optSilvia = true;
-    let optPresetDuration = 120;
-    let optResultView = "growth";
-    let optGrowthPctMode = false;
-    let lastOptSummary = "";
-    let lastOptGrowthSummary = "";
-
     function calcShinbiBuffSec(totalSec, silvia) {
       const cd = silvia ? 39 : 60;
       let sec = 0;
@@ -5750,28 +5700,6 @@
         sec += Math.min(25, totalSec - start);
       }
       return sec;
-    }
-
-    function shinbiAlphaPctFor(durationSec, silvia) {
-      return ((calcShinbiBuffSec(durationSec, silvia) / durationSec) * 100).toFixed(1);
-    }
-
-    function syncSilviaPresetChips() {
-      const cd = optSilvia ? 39 : 60;
-      const hint = $("optSilviaCdHint");
-      if (hint) hint.textContent = optSilvia ? "(초청객 쿨감 35% · 비비 39초)" : "(비비 기본 쿨 60초)";
-      document.querySelectorAll("#optSilviaToggle .chip-btn").forEach((b) => {
-        const on = (b.dataset.silvia === "1") === optSilvia;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", String(on));
-      });
-      document.querySelectorAll("#optAlphaChips .chip-btn[data-duration]").forEach((b) => {
-        const dur = Number(b.dataset.duration);
-        const pct = shinbiAlphaPctFor(dur, optSilvia);
-        b.dataset.alpha = pct;
-        b.textContent = `${dur / 60}분`;
-        b.title = `${dur / 60}분 균등 (${pct}%)`;
-      });
     }
 
     function optExpectedMult(x1, x2, y, t, alpha) {
@@ -5911,419 +5839,623 @@
       return { d1, d2: delta - d1, val: f(d1) };
     }
 
+    let optInitialized = false;
+    let optRenderFn = null;
+
     function updateOpt() {
-      syncSilviaPresetChips();
-      const battleTime = Number($("optBattleTime").value);
-      const buffSeconds = optShortBattle ? calcShinbiBuffSec(battleTime, optSilvia) : 0;
-      const alpha = optShinbi
-        ? (optShortBattle ? buffSeconds / battleTime : Number($("optAlpha").value) / 100)
-        : 0;
-      const alphaPct = alpha * 100;
-      const timeLabel = battleTime < 60 ? `${battleTime}초`
-        : `${Math.floor(battleTime / 60)}분 ${battleTime % 60}초`;
-
-      const rawY = parseStatInput("optY");
-      const y = rawY === null ? 0 : rawY;
-      const optCfg = CONTENT_T_CONFIG[optContent];
-      const optCurVal = readContentVal("optT", optContent, optContentVals);
-      const { t, stageLabel: optStageLabel } = optCfg.resolve(optCurVal, "crit");
-      const ty = t * y;
-      const k = ty / 2;
-      $("optYSuffix").textContent = rawY !== null ? `(${fmtMan(y)})` : "";
-      $("optTHint").textContent = optContent === "deepsea" ? `t = ${t.toFixed(2)} 고정` : `t = ${t.toFixed(2)}`;
-      $("optTDiffLabel").textContent = optContent === "deepsea" && optImportedDeepsea ? optImportedDeepsea : optStageLabel;
-      const tWrap = $("optTSliderWrap");
-      if (tWrap) tWrap.hidden = optContent === "deepsea";
-
-      const rawX1 = parseStatInput("optX1");
-      const rawX2 = parseStatInput("optX2");
-      const x1 = rawX1 === null ? 0 : rawX1;
-      const x2 = rawX2 === null ? 0 : rawX2;
-      const S = x1 + x2;
-
-      $("optX1Suffix").textContent = rawX1 !== null ? `(${fmtMan(x1)})` : "";
-      $("optX2Suffix").textContent = rawX2 !== null ? `(${fmtMan(x2)})` : "";
-      const sumInline = $("optSumInline");
-      if (sumInline) sumInline.textContent = `(합계 ${fmtMan(S)})`;
-
-      const durLabel = optPresetDuration ? `${optPresetDuration / 60}분 균등` : "";
-      const aDesc = durLabel
-        ? ` (${durLabel})`
-        : alphaPct >= 60
-          ? " (폭딜 집중 · 슬라이더 조절)"
-          : "";
-      $("optAlphaHint").textContent = `${alphaPct.toFixed(1)}%${aDesc}`;
-      $("optAlphaControls").hidden = optShortBattle;
-      $("optTimeControls").hidden = !optShortBattle;
-      $("optTimeHint").textContent = timeLabel;
-      $("optBattleTime").setAttribute("aria-valuetext", timeLabel);
-      $("optTimeBuff").textContent = `버프 적용 ${buffSeconds}초 (${optSilvia ? "실비아 편성 · 쿨 39초" : "미편성 · 쿨 60초"}) · 딜 비중 ${alphaPct.toFixed(1)}%`;
-      document.querySelectorAll("#optAlphaChips .chip-btn").forEach((b) => {
-        const selected = optShortBattle
-          ? b.hasAttribute("data-short")
-          : b.dataset.burst === "1"
-            ? (!optPresetDuration && alphaPct >= 60)
-            : b.dataset.duration
-              ? (optPresetDuration === Number(b.dataset.duration))
-              : false;
-        b.classList.toggle("active", selected);
-        b.setAttribute("aria-pressed", String(selected));
-      });
-      const burstNote = $("optBurstNote");
-      if (burstNote) {
-        const isBurstOn = !optShortBattle && !optPresetDuration && alphaPct >= 60;
-        burstNote.style.color = isBurstOn ? "var(--accent)" : "";
+      if (!optInitialized) {
+        optInitialized = true;
+        optRenderFn = initOptView();
       }
-      document.querySelectorAll("#optTChips .chip-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.content === optContent);
-      });
-      renderContentStageList("optTStageList", "optT", optContent, optContentVals, optCurVal, "crit", syncOptYFromContent);
+      if (optRenderFn) optRenderFn();
+    }
 
-      $("optResultTitle").textContent = optShinbi
-        ? `비비(신성) A2 배분 비교 (α=${alphaPct.toFixed(1)}%)`
-        : "평시 배분 비교";
-      $("optBudgetTag").textContent = `고정 합계 ${fmtMan(S)}`;
-      $("optTableSub").textContent = `k = ty/2 = ${fmtMan(k)}`;
-
-      const warn = $("optWarnBanner");
-      if (S <= 0) {
-        warn.hidden = false;
-        warn.textContent = "내 치명타(x₁)와 치명피해(x₂)를 입력하면 배분별 기대 배율을 비교합니다.";
-        return;
-      }
-
-      const { x1: opt1, x2: opt2 } = solveOptimalSplit(S, y, t, alpha);
-      const optRatioText = opt1 <= 1 ? "치피 올인" : (opt2 <= 1 ? "치명 올인" : `1 : ${(opt2 / opt1).toFixed(2)}`);
-      const curRatioText = x1 <= 0 ? (x2 > 0 ? "치피 올인" : "-") : (x2 <= 0 ? "치명 올인" : `1 : ${(x2 / x1).toFixed(2)}`);
-
-      const eCur = optExpectedMult(x1, x2, y, t, alpha);
-      const eOpt = optExpectedMult(opt1, opt2, y, t, alpha);
-      const e11 = optExpectedMult(S / 2, S / 2, y, t, alpha);
-
-      const cutLine = y + 10125;
-      const rateCut = rateCutInt(y);
-      const cutText = `치확 ${fmtInt(rateCut)} · 치피 ${fmtInt(cutLine)}`;
-      const optCutParked = Math.abs(opt1 - rateCapX(y)) < 1 && opt2 >= cutLine;
-
-      const optNote = opt1 <= 1
-        ? "합계 부족 · 치피 집중 유리"
-        : opt2 <= 1
-          ? "합계 부족 · 치명 컷 확보 유리"
-          : optCutParked
-            ? "치명 수렴 컷 주차 후 치피 투자"
-            : (optShinbi ? "비비 A2 · 3구간 곡선 반영" : "평시 · 3구간 곡선 반영");
-
-      $("optBestMult").textContent = `x${eOpt.toFixed(3)}`;
-      $("optBestSub").textContent = `1:1 대비 ${e11 > 0 ? `${eOpt >= e11 ? "+" : ""}${((eOpt / e11 - 1) * 100).toFixed(2)}%` : "-"}`;
-
-      const rec1 = Math.max(0, Math.min(S, Math.round(opt1)));
-      const rec2 = S - rec1;
-      const d1 = rec1 - x1;
-      const d2 = rec2 - x2;
-      $("optRecX1").textContent = `${fmtMan(rec1)}`;
-      $("optRecX1Sub").textContent = `${fmtInt(rec1)} (${d1 >= 0 ? "+" : ""}${fmtInt(d1)})`;
-      $("optRecX2").textContent = `${fmtMan(rec2)}`;
-      $("optRecX2Sub").textContent = `${fmtInt(rec2)} (${d2 >= 0 ? "+" : ""}${fmtInt(d2)})`;
-
-      const curBelowCut = x1 < rateCut || x2 < cutLine;
-      const optBelowCut = opt1 < rateCapX(y) - 1e-6 || opt2 < cutLine - 1e-6;
-      warn.hidden = !(curBelowCut || optBelowCut);
-      warn.textContent = `기본 수렴 기준(${cutText})에 미달하는 ${optBelowCut ? "추천 배분" : "현재 입력"}에도 구간별 확률과 배율을 적용했습니다.`;
-
-      // 고정 합계에서의 기대 배율 비교
-      const gainPct = eCur > 0 ? ((eOpt / eCur - 1) * 100) : 0;
-      const gainLabel = `${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(2)}%`;
-      $("optCompareTitle").textContent =
-        `현재 ${curRatioText} → 최적 ${optRatioText}`;
-      $("optCompareSub").textContent =
-        `기대 배율 x${eCur.toFixed(3)} → x${eOpt.toFixed(3)} · ${optNote}`;
-      $("optCompareVal").textContent = gainLabel;
-
-      // 비율별 비교표
-      const ratios = [1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2];
-      const tbody = $("optTableBody");
-      tbody.innerHTML = "";
-      const makeRow = (label, rX1, rX2, hl) => {
-        const em = optExpectedMult(rX1, rX2, y, t, alpha);
-        const diffPct = e11 > 0 ? ((em / e11 - 1) * 100) : 0;
-        const cutTag = (rX1 < rateCut || rX2 < cutLine)
-          ? ` <span style="font-size:.68rem;color:var(--error);font-weight:700">(컷 미달)</span>`
-          : "";
-        const tr = document.createElement("tr");
-        if (hl) tr.className = "highlight";
-        tr.innerHTML =
-          `<td>${label}${cutTag}</td>` +
-          `<td>${fmtMan(rX1)} / ${fmtMan(rX2)}</td>` +
-          `<td><b>x${em.toFixed(3)}</b></td>` +
-          `<td>${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%</td>`;
-        tbody.appendChild(tr);
+    function initOptView() {
+      const buildPresets = () => {
+        const out = {};
+        for (const key of ["deepsea", "clash1", "clash2", "frontier"]) {
+          const cfg = CONTENT_T_CONFIG[key];
+          const rows = [];
+          for (let s = cfg.min; s <= cfg.max; s += cfg.step) {
+            const r = cfg.resolve(s, "crit");
+            let label = `${s}지`;
+            if (key === "deepsea") label = `${s}m`;
+            else if (key === "frontier") {
+              const m = (FRONTIER_STAGE_NAMES[s - 1] || "").match(/\[([^\]]+)\]/);
+              label = m ? m[1] : `${s}단계`;
+            }
+            rows.push({ stage: s, label, t: r.t, y: r.y, stageLabel: r.stageLabel });
+          }
+          out[key] = { defaultVal: cfg.defaultVal, rows };
+        }
+        return out;
       };
-      makeRow(`모델상 최고 (${optRatioText})`, rec1, rec2, true);
-      for (const r of ratios) {
-        const rx1 = S / (1 + r);
-        const rx2 = S - rx1;
-        makeRow(`1 : ${r.toFixed(1)}`, rx1, rx2, false);
+
+      const OPT_PRESETS = buildPresets();
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+      const expected = (c, d, y, t, a) => optExpectedMult(c, d, y, t, a);
+      const normalize = (rows, other = 0) => {
+        const total = sum(rows.map((r) => r.weight)) + other;
+        if (!(total > 0) || !Number.isFinite(total)) throw Error("딜 비중 합계는 0보다 커야 합니다.");
+        return { rows: rows.map((r) => ({ ...r, share: r.weight / total })), other: other / total };
+      };
+      const baseline = (rows, y, t) => rows.map((r) => ({ ...r, base: expected(r.c, r.d, y, t, r.alpha) }));
+      const relativeGain = (rows, y, t, changes) =>
+        sum(rows.map((r, i) => r.share * (expected(changes[i].c, changes[i].d, y, t, r.alpha) / r.base - 1)));
+
+      function optimize(rows, y, t, delta) {
+        const score = (x) => {
+          let gain = 0;
+          for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            gain += r.share * (expected(r.c + x, r.d + delta - x, y, t, r.alpha) / r.base - 1);
+          }
+          return gain;
+        };
+        let bx = 0, bv = score(0);
+        const take = (x) => {
+          x = clamp(Math.round(x), 0, delta);
+          const v = score(x);
+          if (v > bv + 1e-14 || (Math.abs(v - bv) <= 1e-14 && Math.abs(2 * x - delta) < Math.abs(2 * bx - delta))) {
+            bx = x;
+            bv = v;
+          }
+          return v;
+        };
+        if (delta <= 5000) {
+          for (let x = 1; x <= delta; x++) take(x);
+          return { x: bx, gain: bv };
+        }
+        const cuts = [0, delta];
+        for (const r of rows) {
+          if (!r.share) continue;
+          cuts.push(
+            75 - r.c,
+            Math.max(75, y) - (9000 * 0.19) / 0.81 - r.c,
+            Math.max(75, y) - r.c,
+            rateCapX(y) - r.c,
+            delta - (y - r.d),
+            delta - (y + 10125 - r.d)
+          );
+        }
+        const points = [...new Set(cuts.flatMap((x) => [Math.floor(x), Math.ceil(x)]).map((x) => clamp(x, 0, delta)))].sort((a, b) => a - b);
+        for (const x of points) for (let k = -2; k <= 2; k++) take(x + k);
+        take(delta / 2);
+        for (let i = 1; i < points.length; i++) {
+          const L = points[i - 1], R = points[i];
+          if (R - L <= 3) { for (let x = L; x <= R; x++) take(x); continue; }
+          const N = Math.min(80, R - L);
+          const xs = Array.from({ length: N + 1 }, (_, j) => Math.round(L + ((R - L) * j) / N));
+          const vs = xs.map(take);
+          for (let j = 1; j < N; j++) {
+            if (vs[j] < vs[j - 1] || vs[j] < vs[j + 1] || (vs[j] === vs[j - 1] && vs[j] === vs[j + 1])) continue;
+            let lo = xs[j - 1], hi = xs[j + 1];
+            while (hi - lo > 7) {
+              const a = Math.floor(lo + (hi - lo) / 3), b = Math.ceil(hi - (hi - lo) / 3);
+              if (take(a) < take(b)) lo = a; else hi = b;
+            }
+            for (let x = lo; x <= hi; x++) take(x);
+          }
+        }
+        return { x: bx, gain: bv };
       }
 
-      // 복사용 요약
-      const silviaTag = optShinbi ? `, ${optSilvia ? "실비아 편성 쿨 39초" : "실비아 미편성 쿨 60초"}` : "";
-      let txt = `[치명·치피 최적 배분 · ${optShinbi ? `비비(신성) A2 α=${alphaPct.toFixed(1)}%${silviaTag}` : "평시"}]\n`;
-      txt += "치명과 치피의 합을 고정하고 3구간 실제 곡선(저항 컷 미달 포함)으로 비교한 결과입니다.\n";
-      if (optShinbi && optShortBattle) txt += `플레이 시간 ${timeLabel}, 버프 적용 ${buffSeconds}초 (시간당 딜 균등)\n`;
-      txt += `적 저항 y=${fmtInt(y)}, 보정 t=${t.toFixed(2)} (${optStageLabel}, 수렴 기준 ${cutText})\n`;
-      txt += `현재 스탯: 치명 ${fmtInt(x1)} / 치피 ${fmtInt(x2)} (${curRatioText}, 기대 x${eCur.toFixed(3)})\n`;
-      txt += `최적 배분: 치명 ${fmtInt(rec1)} / 치피 ${fmtInt(rec2)} (${optRatioText}, 기대 x${eOpt.toFixed(3)}, 현재 대비 ${gainLabel})\n`;
-      lastOptSummary = txt;
+      const fmt = (x) => Math.round(x).toLocaleString("ko-KR");
+      const fmtDec = (x) => Number(x).toLocaleString("ko-KR", { maximumFractionDigits: 12 });
+      const signedInt = (x) => (x > 0 ? "+" : "") + fmt(x);
+      const short = (x) => Math.abs(x) >= 1e8 ? (x / 1e8).toFixed(2) + "억" : Math.abs(x) >= 1e4 ? (x / 1e4).toFixed(1) + "만" : fmt(x);
+      const pct = (x, n = 3) => (x * 100).toFixed(n) + "%";
+      const signed = (x, n = 3) => (x >= 0 ? "+" : "") + pct(x, n);
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const types = [["skill", "스킬 주력"], ["basic", "평타 주력"]];
 
-      // ===== 추가 성장 방향 (+Δ) 계산 =====
-      if (optGrowthPctMode) {
-        const pctDelta = Math.max(1000, Math.round(S * 0.1));
-        setStatInput("optGrowthDelta", pctDelta);
-      }
-      const rawDelta = parseStatInput("optGrowthDelta");
-      const delta = rawDelta !== null && rawDelta > 0 ? rawDelta : 100000;
+      let nextId = 3;
+      let mode = "single";
+      let weightMode = "absolute";
+      let buffMode = "auto";
+      let tab = "growth";
+      const otherValues = { relative: "0", absolute: "0" };
+      let lastCopy = "";
+      let lastContext = null;
+      const stageMem = Object.fromEntries(Object.entries(OPT_PRESETS).map(([k, v]) => [k, v.defaultVal]));
+      let dealers = [
+        { id: 1, name: "딜러 1", type: "skill", c: "500000", d: "500000", relative: "60", absolute: "600", alpha: "", gc: "500000", gd: "500000", advanced: false },
+        { id: 2, name: "딜러 2", type: "basic", c: "500000", d: "500000", relative: "40", absolute: "400", alpha: "", gc: "500000", gd: "500000", advanced: false }
+      ];
 
-      document.querySelectorAll("#optGrowthChips .chip-btn").forEach((b) => {
-        const on = b.dataset.deltaPct
-          ? optGrowthPctMode
-          : (!optGrowthPctMode && Number(b.dataset.delta) === delta);
-        b.classList.toggle("active", on);
+      const active = () => (mode === "single" ? dealers.slice(0, 1) : dealers);
+      const visible = (id, show) => $(id).classList.toggle("hide", !show);
+      const setOn = (id, key, val) => $(id).querySelectorAll("button").forEach((b) => {
+        const on = b.dataset[key] === val;
+        b.classList.toggle("on", on);
         b.setAttribute("aria-pressed", String(on));
       });
-
-      $("optGrowthTag").textContent = optGrowthPctMode
-        ? `합계 +10% (+${fmtMan(delta)})`
-        : `+${fmtMan(delta)} 기준`;
-
-      const eCritOnly = optExpectedMult(x1 + delta, x2, y, t, alpha);
-      const eCdmgOnly = optExpectedMult(x1, x2 + delta, y, t, alpha);
-      const bestG = solveGrowthSplit(x1, x2, delta, y, t, alpha);
-      const gCrit = eCur > 0 ? ((eCritOnly / eCur - 1) * 100) : 0;
-      const gCdmg = eCur > 0 ? ((eCdmgOnly / eCur - 1) * 100) : 0;
-      const gBest = eCur > 0 ? ((bestG.val / eCur - 1) * 100) : 0;
-
-      const fmtGain = (g) => `${g >= 0 ? "+" : ""}${g.toFixed(2)}%`;
-      const classifyDir = (d1, d2, dlt, gainPctVal) => {
-        // 10만당 환산 상승률이 0.25% 미만이고 이미 양쪽 컷을 넘었으면 포화 판정
-        const normGain = dlt > 0 ? (gainPctVal * 100000) / dlt : 0;
-        const bothCut = (x1 >= rateCut && x2 >= cutLine);
-        if (bothCut && normGain < 0.25 && gainPctVal < 0.5) {
-          return { short: "공격력 우회", title: "치명·치피 상한 근접 · 공격력/피증 우회 추천", tone: "warn" };
-        }
-        if (d1 >= dlt * 0.98) return { short: "치명 우선", title: `치명타 전액 투자 (+${fmtMan(dlt)}) 유리`, tone: "ok" };
-        if (d2 >= dlt * 0.98) return { short: "치피 우선", title: `치명피해 전액 투자 (+${fmtMan(dlt)}) 유리`, tone: "ok" };
-        return {
-          short: "분할 투자",
-          title: `치명 +${fmtMan(d1)} · 치피 +${fmtMan(d2)} 분할 투자 최적`,
-          tone: "ok",
-        };
+      const parseValue = (v) => {
+        const text = String(v).trim().replace(/,/g, "");
+        return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) ? Number(text) : NaN;
       };
-
-      const judge = classifyDir(bestG.d1, bestG.d2, delta, gBest);
-      const gBox = $("optGrowthJudgeBox");
-      gBox.className = "judge-box " + judge.tone;
-      $("optGrowthJudgeTitle").textContent = judge.title;
-      $("optGrowthJudgeSub").textContent =
-        `현재 기대 x${eCur.toFixed(3)} → 투자 후 x${bestG.val.toFixed(3)} (${optShinbi ? `비비 A2 α=${alphaPct.toFixed(1)}%` : "평시"})`;
-      $("optGrowthJudgeVal").textContent = fmtGain(gBest);
-
-      $("optGrowCritVal").textContent = fmtGain(gCrit);
-      $("optGrowCritSub").textContent = `기대 x${eCritOnly.toFixed(3)} (${fmtMan(x1 + delta)} / ${fmtMan(x2)})`;
-      $("optGrowCdmgVal").textContent = fmtGain(gCdmg);
-      $("optGrowCdmgSub").textContent = `기대 x${eCdmgOnly.toFixed(3)} (${fmtMan(x1)} / ${fmtMan(x2 + delta)})`;
-      $("optGrowBestVal").textContent = fmtGain(gBest);
-      $("optGrowBestSub").textContent = `치명 +${fmtMan(bestG.d1)} · 치피 +${fmtMan(bestG.d2)}`;
-
-      const isSplitBest = bestG.d1 > delta * 0.02 && bestG.d2 > delta * 0.02 && gBest > Math.max(gCrit, gCdmg) + 0.01;
-      $("optGrowCardCrit").classList.toggle("best", !isSplitBest && gCrit >= gCdmg - 0.005);
-      $("optGrowCardCdmg").classList.toggle("best", !isSplitBest && gCdmg > gCrit + 0.005);
-      $("optGrowCardBest").classList.toggle("best", isSplitBest);
-
-      const gWarn = $("optGrowthWarn");
-      const needCutX1 = Math.max(0, rateCut - x1);
-      const needCutX2 = Math.max(0, cutLine - x2);
-      if (needCutX1 > 0 || needCutX2 > 0) {
-        gWarn.hidden = false;
-        const parts = [];
-        if (needCutX1 > 0) parts.push(`치명 컷까지 +${fmtInt(needCutX1)}`);
-        if (needCutX2 > 0) parts.push(`치피 컷까지 +${fmtInt(needCutX2)}`);
-        gWarn.textContent = `수렴 기준(${cutText}) 미달 상태입니다 (${parts.join(" · ")}). 컷 돌파 구간의 급격한 딜 상승이 계산에 반영됩니다.`;
-      } else if (judge.tone === "warn") {
-        gWarn.hidden = false;
-        gWarn.textContent = `현재 치명·치피 모두 수렴 상한에 근접해 +10만당 상승폭이 매우 작습니다. 공격력·피증·스킬 투자 효율이 더 높습니다.`;
-      } else {
-        gWarn.hidden = true;
-      }
-
-      // 단계별 성장 로드맵 표
-      const roadSteps = [10000, 50000, 100000, 200000, 500000];
-      if (!roadSteps.includes(delta)) roadSteps.push(delta);
-      roadSteps.sort((a, b) => a - b);
-
-      const gTbody = $("optGrowthTableBody");
-      gTbody.innerHTML = "";
-      const roadLines = [];
-      for (const stDelta of roadSteps) {
-        const rg = solveGrowthSplit(x1, x2, stDelta, y, t, alpha);
-        const rgPct = eCur > 0 ? ((rg.val / eCur - 1) * 100) : 0;
-        const rd = classifyDir(rg.d1, rg.d2, stDelta, rgPct);
-        const tr = document.createElement("tr");
-        if (stDelta === delta) tr.className = "highlight";
-        tr.innerHTML =
-          `<td>+${fmtMan(stDelta)}</td>` +
-          `<td>+${fmtMan(rg.d1)} / +${fmtMan(rg.d2)}</td>` +
-          `<td><b>x${rg.val.toFixed(3)}</b></td>` +
-          `<td>${fmtGain(rgPct)}</td>` +
-          `<td><span style="font-size:.72rem;font-weight:700;color:var(--${rd.tone === "warn" ? "warn" : "accent"})">${rd.short}</span></td>`;
-        gTbody.appendChild(tr);
-        roadLines.push(`+${fmtMan(stDelta)}: 치명 +${fmtMan(rg.d1)} / 치피 +${fmtMan(rg.d2)} (x${rg.val.toFixed(3)}, ${fmtGain(rgPct)}, ${rd.short})`);
-      }
-
-      let gTxt = `[치명·치피 추가 성장 방향 (+${fmtMan(delta)}) · ${optShinbi ? `비비(신성) A2 α=${alphaPct.toFixed(1)}%${silviaTag}` : "평시"}]\n`;
-      gTxt += `적 저항 y=${fmtInt(y)}, 보정 t=${t.toFixed(2)} (${optStageLabel}, 수렴 기준 ${cutText})\n`;
-      gTxt += `현재 스탯: 치명 ${fmtInt(x1)} / 치피 ${fmtInt(x2)} (기대 x${eCur.toFixed(3)})\n`;
-      gTxt += `판정: ${judge.title} (${fmtGain(gBest)})\n`;
-      gTxt += `치명 전액: x${eCritOnly.toFixed(3)} (${fmtGain(gCrit)}) / 치피 전액: x${eCdmgOnly.toFixed(3)} (${fmtGain(gCdmg)})\n`;
-      gTxt += `[성장 로드맵]\n${roadLines.join("\n")}\n`;
-      lastOptGrowthSummary = gTxt;
-    }
-
-    $("optModeNormal").addEventListener("click", () => {
-      optShinbi = false;
-      $("optModeNormal").classList.add("active");
-      $("optModeShinbi").classList.remove("active");
-      $("optAlphaField").hidden = true;
-      updateOpt();
-    });
-
-    $("optModeShinbi").addEventListener("click", () => {
-      optShinbi = true;
-      $("optModeShinbi").classList.add("active");
-      $("optModeNormal").classList.remove("active");
-      $("optAlphaField").hidden = false;
-      updateOpt();
-    });
-
-    document.querySelectorAll("#optSilviaToggle .chip-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        const next = b.dataset.silvia === "1";
-        if (optSilvia === next) return;
-        optSilvia = next;
-        syncSilviaPresetChips();
-        if (!optShortBattle && optPresetDuration) {
-          $("optAlpha").value = shinbiAlphaPctFor(optPresetDuration, optSilvia);
+      const number = (v, label, min = 0, max = 1e10, integer = false) => {
+        const n = parseValue(v);
+        if (!Number.isFinite(n) || n < min || n > max || (integer && !Number.isInteger(n))) {
+          throw Error(label + " 값을 확인해 주세요.");
         }
-        updateOpt();
-      });
-    });
+        return n;
+      };
+      const display = (v, allowSign = false) => {
+        const n = parseValue(v);
+        return Number.isFinite(n) ? (allowSign && n > 0 ? "+" : "") + fmtDec(n) : String(v);
+      };
+      const niceInput = (v, { key = "", id = "", label = "", sign = false, decimal = false } = {}) =>
+        `<input class="formatted ${sign ? "goal-delta" : ""}" type="text" inputmode="${decimal || sign ? "decimal" : "numeric"}" ${key ? 'data-key="' + key + '"' : ""} ${id ? 'id="' + id + '"' : ""} aria-label="${esc(label)}" value="${esc(display(v, sign))}">`;
 
-    $("optAlpha").addEventListener("input", () => {
-      optPresetDuration = null;
-      updateOpt();
-    });
-    $("optBattleTime").addEventListener("input", updateOpt);
-    document.querySelectorAll("#optAlphaChips .chip-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        const wasShort = optShortBattle;
-        optShortBattle = b.hasAttribute("data-short");
-        if (b.dataset.burst === "1") {
-          const slider = $("optAlpha");
-          if (!wasShort && !optPresetDuration && Number(slider.value) >= 60) {
-            optPresetDuration = optDefaultDurationByContent[optContent];
-            slider.value = shinbiAlphaPctFor(optPresetDuration, optSilvia);
-          } else {
-            optPresetDuration = null;
-            slider.value = "70";
+      function currentAlpha() {
+        if (buffMode === "off") return 0;
+        if (buffMode === "direct") return number($("optAlpha").value, "공통 버프 구간 비중", 0, 100) / 100;
+        const s = number($("optDuration").value, "전투 시간", 1, 3600, true);
+        return calcShinbiBuffSec(s, $("optSilvia").checked) / s;
+      }
+      function effectiveAlpha(r, common) {
+        if (buffMode === "off" || r.type === "basic") return 0;
+        return r.alpha.trim() === "" ? common : number(r.alpha, (r.name || "딜러") + " 신비 적용률", 0, 100) / 100;
+      }
+      function refreshPreset(reset = false) {
+        const c = $("optContent").value;
+        $("optBattle").open = c === "manual";
+        if (c === "manual") {
+          $("optStage").innerHTML = "<option>직접 입력</option>";
+          $("optStage").disabled = true;
+          $("optPresetHint").textContent = "적 저항과 보정계수를 직접 입력합니다.";
+          return;
+        }
+        const p = OPT_PRESETS[c];
+        if (reset) {
+          $("optStage").innerHTML = p.rows.map((r) => `<option value="${r.stage}">${esc(r.label)}</option>`).join("");
+          $("optStage").value = stageMem[c];
+        }
+        $("optStage").disabled = false;
+        const r = p.rows.find((row) => row.stage === Number($("optStage").value));
+        if (!r) return;
+        stageMem[c] = r.stage;
+        $("optRes").value = fmt(r.y);
+        $("optT").value = r.t;
+        $("optPresetHint").textContent = r.stageLabel;
+      }
+      function renderDealers() {
+        $("optStatsTitle").textContent = mode === "multi" ? "파티 딜러 스탯" : "내 최종 스탯";
+        visible("optWeightArea", mode === "multi");
+        visible("optOtherArea", mode === "multi");
+        visible("optAddDealer", mode === "multi" && dealers.length < 5);
+        $("optOtherLabel").firstChild.nodeValue = weightMode === "relative" ? "기타 피해 비중" : "기타 실측 피해 (억)";
+        $("optOther").value = display(otherValues[weightMode]);
+        $("optDealers").innerHTML = active().map((r) => `<div class="dealer" data-id="${r.id}">
+          <div class="dealer-top ${mode === "single" ? "hide" : ""}">
+            <input aria-label="딜러 이름" data-key="name" value="${esc(r.name)}" maxlength="30">
+            <span title="환산 피해 비중" class="share ${mode === "single" ? "hide" : ""}"><small id="optShare${r.id}">—</small></span>
+            <button type="button" class="remove ${mode === "single" || dealers.length <= 2 ? "hide" : ""}" data-remove="${r.id}" aria-label="딜러 삭제">×</button>
+          </div>
+          <div class="grid${mode === "multi" ? 3 : 2}">
+            <label>치명타${niceInput(r.c, { key: "c", label: "치명타" })}<span id="optUnitC${r.id}" class="unit"></span></label>
+            <label>치명피해${niceInput(r.d, { key: "d", label: "치명피해" })}<span id="optUnitD${r.id}" class="unit"></span></label>
+            ${mode === "multi" ? `<label>${weightMode === "relative" ? "딜 비중" : "실측 딜 (억)"}${niceInput(r[weightMode], { key: weightMode, label: "딜 비중 또는 실측 딜", decimal: true })}</label>` : ""}
+          </div>
+          <div class="dealer-types ${buffMode === "off" ? "hide" : ""}">
+            <div class="seg kind" role="group" aria-label="피해 유형">${types.map(([k, label]) => `<button type="button" data-type="${k}" class="${k === r.type ? "on" : ""}" aria-pressed="${k === r.type}">${label}</button>`).join("")}</div>
+            ${r.type === "basic" ? '<small class="no-buff">신비 미적용</small>' : `<details class="alpha-box" data-advanced="${r.id}" ${r.advanced || r.alpha !== "" ? "open" : ""}><summary>${r.alpha !== "" ? "직접" : "신비"} α <span id="optAlphaUsed${r.id}" class="chip"></span></summary><label>신비 직접 지정 (%)<input data-key="alpha" type="number" min="0" max="100" step=".1" placeholder="자동 계산 (빈칸)" value="${esc(r.alpha)}"></label><small>이 딜러의 공통 가동률을 대체합니다.</small> <button type="button" class="compact" data-reset-alpha="${r.id}">자동값</button></details>`}
+          </div>
+          <p class="warn" id="optCurrentWarn${r.id}"></p>
+        </div>`).join("");
+        $("optDealers").querySelectorAll("[data-advanced]").forEach((el) =>
+          el.addEventListener("toggle", () => {
+            const r = dealers.find((x) => x.id === Number(el.dataset.advanced));
+            if (r) r.advanced = el.open;
+          })
+        );
+        renderGoals();
+      }
+      const deltaText = (target, current) => {
+        const t = parseValue(target), c = parseValue(current);
+        return Number.isFinite(t) && Number.isFinite(c) ? signedInt(t - c) : "";
+      };
+      function renderGoals() {
+        $("optGoals").innerHTML = active().map((r) => `<div class="goal-row" data-id="${r.id}">
+          <div class="head"><h3>${esc(r.name || "딜러")}</h3><button type="button" data-copy="${r.id}">현재값 복사</button></div>
+          <div class="goal-fields">
+            <div class="goal-field">
+              <label>목표 치명타${niceInput(r.gc, { key: "gc", label: "목표 치명타" })}</label>
+              <label>증감 (±)${niceInput(deltaText(r.gc, r.c), { key: "dc", label: "치명타 증감", sign: true })}</label>
+              <span class="current" id="optCurC${r.id}">현재 ${esc(display(r.c))}</span>
+            </div>
+            <div class="goal-field">
+              <label>목표 치명피해${niceInput(r.gd, { key: "gd", label: "목표 치명피해" })}</label>
+              <label>증감 (±)${niceInput(deltaText(r.gd, r.d), { key: "dd", label: "치명피해 증감", sign: true })}</label>
+              <span class="current" id="optCurD${r.id}">현재 ${esc(display(r.d))}</span>
+            </div>
+          </div>
+          <p class="warn" id="optGoalWarn${r.id}"></p>
+        </div>`).join("");
+      }
+      function cutWarning(c, d, y) {
+        const parts = [], rc = Math.ceil(rateCapX(y)), dc = Math.ceil(y + 10125);
+        if (c < rc) parts.push("치명 수렴 컷까지 " + fmt(rc - c) + " 부족");
+        if (d < dc) parts.push("치피 수렴 컷까지 " + fmt(dc - d) + " 부족");
+        return parts.join(" · ");
+      }
+      function metricsTable(rows, after, y, t) {
+        return `<div class="table-scroll"><table class="detail-grid"><thead><tr><th>딜러 / 비중</th><th>스탯 증감</th><th>치확</th><th>치피 배율</th><th>개별 딜</th><th>합산 기여</th></tr></thead><tbody>${rows.map((r, i) => {
+          const a = after[i], g = expected(a.c, a.d, y, t, r.alpha) / r.base - 1, v = r.share * g;
+          return `<tr><td class="who"><b>${esc(r.name || "딜러")}</b><small>${pct(r.share, 1)} · α ${pct(r.alpha, 1)}</small></td><td data-label="스탯 증감"><div class="two-line"><span class="crit-color">${signedInt(a.c - r.c)}</span><span class="dmg-color">${signedInt(a.d - r.d)}</span></div></td><td data-label="치확"><div class="two-line"><small>${pct(critRate(r.c, y, t).rate, 2)}</small><span>${pct(critRate(a.c, y, t).rate, 2)}</span></div></td><td data-label="치피 배율"><div class="two-line"><small>×${critMultiplier(r.d, y, t).mult.toFixed(3)}</small><span>×${critMultiplier(a.d, y, t).mult.toFixed(3)}</span></div></td><td data-label="개별 딜" class="${g < 0 ? "loss" : "positive"}">${signed(g)}</td><td data-label="합산 기여" class="${v < 0 ? "loss" : "positive"}">${signed(v)}p</td></tr>`;
+        }).join("")}</tbody></table></div><p class="hint">치확과 치피 배율은 위가 현재, 아래가 목표입니다. 스탯 증감은 <span class="crit-color">치명</span> / <span class="dmg-color">치피</span> 순서입니다.</p>`;
+      }
+      function investmentTable(rows, y, t, delta, x, flat = false) {
+        const labels = ["치명만", "치피만", "추천 배분"];
+        const change = (before, after) => `<div class="two-line"><small>${before}</small><b>${after}</b></div>`;
+        return `<div class="table-scroll"><table class="invest-grid"><thead><tr><th>딜러 / 비중</th>${flat ? "" : "<th>치확</th><th>치피 배율</th>"}<th>치명만</th><th>치피만</th>${flat ? "" : "<th>추천 배분</th>"}</tr></thead><tbody>${rows.map((r) => {
+          const c = r.c + x, d = r.d + delta - x;
+          const gain = (v) => expected(r.c + v, r.d + delta - v, y, t, r.alpha) / r.base - 1;
+          const gains = flat ? [gain(delta), gain(0)] : [gain(delta), gain(0), gain(x)];
+          const better = flat || signed(gains[0]) === signed(gains[1]) ? -1 : (gains[0] > gains[1] ? 0 : 1);
+          return `<tr><td class="who"><b>${esc(r.name || "딜러")}</b><small>${pct(r.share, 1)} · α ${pct(r.alpha, 1)}</small></td>${flat ? "" : `<td data-label="치확">${change(pct(critRate(r.c, y, t).rate, 2), pct(critRate(c, y, t).rate, 2))}</td><td data-label="치피 배율">${change("×" + critMultiplier(r.d, y, t).mult.toFixed(3), "×" + critMultiplier(d, y, t).mult.toFixed(3))}</td>`}${gains.map((g, i) => `<td data-label="${labels[i]}" class="${i === 2 ? "recommended" : i === better ? "better" : ""}"${i === better ? ' title="전액 투자 중 더 높은 증가율"' : ""}>${signed(g)}</td>`).join("")}</tr>`;
+        }).join("")}</tbody></table></div>${flat ? "" : '<p class="hint">치확·치피 배율은 현재 → 추천 배분 순입니다. 밑줄은 전액 투자 두 가지 중 더 유리한 쪽입니다.</p>'}`;
+      }
+      const resultScope = (other) => other > 0 ? "기타 피해 " + pct(other, 1) + " 불변 가정 · 팀 전체 기준" : (mode === "single" ? "딜러 1명 기준" : "딜러 " + active().length + "명 합산");
+      const gainFor = (rows, y, t, delta, x) => relativeGain(rows, y, t, rows.map((r) => ({ c: r.c + x, d: r.d + delta - x })));
+      const roadCache = new Map();
+      function cachedOpt(rows, y, t, delta) {
+        const key = JSON.stringify([y, t, delta, rows.map((r) => [r.c, r.d, r.share, r.alpha])]);
+        if (!roadCache.has(key)) {
+          if (roadCache.size > 100) roadCache.clear();
+          roadCache.set(key, optimize(rows, y, t, delta));
+        }
+        return roadCache.get(key);
+      }
+      const allocationFlat = (rows, y, t, delta, best) => !delta || [0, Math.round(delta / 2), delta].every((x) => Math.abs(best.gain - gainFor(rows, y, t, delta, x)) < 1e-12);
+      const allocationDirection = (delta, x, flat) => !delta ? "추가 투자 없음" : flat ? "배분 차이 없음" : x === delta ? "치명 전액" : x === 0 ? "치피 전액" : "분할 투자";
+      function roadmap(rows, y, t, delta, best) {
+        const steps = [...new Set([10000, 50000, 100000, 200000, 500000, 1000000, delta].filter((x) => x > 0))].sort((a, b) => a - b);
+        return `<div class="table-scroll"><table class="road-table"><thead><tr><th>추가 스탯</th><th>치명 : 치피 배분</th><th>기대 피해</th></tr></thead><tbody>${steps.map((s) => {
+          const r = s === delta ? best : cachedOpt(rows, y, t, s), f = allocationFlat(rows, y, t, s, r), a = (100 * r.x) / s;
+          return `<tr class="${s === delta ? "active-row" : ""}"><td><button type="button" class="road-amount" data-road-delta="${s}" aria-label="추가 스탯 ${fmt(s)} 선택">+${short(s)}</button>${s === delta ? '<small style="display:block">선택 중</small>' : ""}</td><td>${f ? '<div class="road-flat">배분 차이 없음</div>' : `<div class="road-allocation"><span class="crit-color">${a.toFixed(1)}%</span><span class="dmg-color">${(100 - a).toFixed(1)}%</span></div><div class="road-split" aria-label="치명 ${a.toFixed(1)}%, 치피 ${(100 - a).toFixed(1)}%"><div class="crit" style="width:${a}%"></div><div class="dmg" style="width:${100 - a}%"></div></div><div class="road-allocation"><span class="crit-color">+${fmt(r.x)}</span><span class="dmg-color">+${fmt(s - r.x)}</span></div>`}</td><td class="${r.gain < 0 ? "loss" : "positive"}">${signed(r.gain)}<small style="display:block">${allocationDirection(s, r.x, f)}</small></td></tr>`;
+        }).join("")}</tbody></table></div>`;
+      }
+      function context() {
+        const y = number($("optRes").value, "적 저항", 0, 1e10, true);
+        const t = number($("optT").value, "보정계수", 0, 10);
+        const a = currentAlpha();
+        const raw = active().map((r, i) => ({
+          name: r.name, id: r.id,
+          c: number(r.c, "딜러 " + (i + 1) + " 치명타", 0, 1e10, true),
+          d: number(r.d, "딜러 " + (i + 1) + " 치명피해", 0, 1e10, true),
+          weight: mode === "single" ? 1 : number(r[weightMode], "딜러 " + (i + 1) + " 피해 비중", 0, 1e18),
+          alpha: effectiveAlpha(r, a)
+        }));
+        const norm = normalize(raw, mode === "single" ? 0 : number(otherValues[weightMode], "기타 피해", 0, 1e18));
+        return { y, t, a, rows: baseline(norm.rows, y, t), other: norm.other, scope: resultScope(norm.other) };
+      }
+      function updateGoalDerived(r) {
+        const el = $("optGoals").querySelector('[data-id="' + r.id + '"]');
+        if (!el) return;
+        for (const [dk, gk, ck] of [["dc", "gc", "c"], ["dd", "gd", "d"]]) {
+          const de = el.querySelector('[data-key="' + dk + '"]');
+          if (document.activeElement !== de) de.value = deltaText(r[gk], r[ck]);
+        }
+      }
+      const folds = { single: {}, multi: {} };
+      function rememberFolds() {
+        for (const id of ["optEffectInfo", "optGoalInfo", "optRoadInfo"]) {
+          const el = $(id);
+          if (el) folds[el.dataset.mode][id] = el.open;
+        }
+      }
+      function render() {
+        rememberFolds();
+        const expanded = (id) => (folds[mode][id] ?? (mode === "multi" && id !== "optRoadInfo")) ? "open" : "";
+        const effectOpen = expanded("optEffectInfo"), roadOpen = expanded("optRoadInfo"), goalOpen = expanded("optGoalInfo");
+        $("optBattleText").textContent = $("optPresetHint").textContent.includes("직접 수정") ? "저항 수정됨" : ("저항 " + $("optRes").value + " · t " + $("optT").value);
+        $("optMiniResult").textContent = "";
+        $("optMiniResult").classList.remove("loss");
+        if (Number.isFinite(parseValue($("optAlpha").value))) $("optAlphaRange").value = $("optAlpha").value;
+        $("optBuffHint").textContent = "";
+        $("optError").textContent = "";
+        $("optCurrentCutSummary").textContent = "";
+        $("optGrowthResult").innerHTML = "";
+        $("optGoalResult").innerHTML = "";
+        lastCopy = "";
+        lastContext = null;
+        const v = parseValue($("optRes").value);
+        $("optResUnit").textContent = Number.isFinite(v) ? short(v) : "";
+        const dv = parseValue($("optDelta").value);
+        $("optDeltaUnit").textContent = Number.isFinite(dv) ? short(dv) : "";
+        for (const r of active()) {
+          $("optCurrentWarn" + r.id).textContent = "";
+          $("optGoalWarn" + r.id).textContent = "";
+          $("optUnitC" + r.id).textContent = Number.isFinite(parseValue(r.c)) ? short(parseValue(r.c)) : "";
+          $("optUnitD" + r.id).textContent = Number.isFinite(parseValue(r.d)) ? short(parseValue(r.d)) : "";
+          updateGoalDerived(r);
+        }
+        try {
+          const ctx = context(), { y, t, a, rows, other, scope } = ctx;
+          lastContext = ctx;
+          $("optBuffHint").textContent = buffMode === "off" ? "신비 효과 미적용" : buffMode === "auto" ? "추정 가동률 " + pct(a, 1) + " · " + ($("optSilvia").checked ? "실비아 39초" : "기본 60초") + " 쿨타임" : "직접 설정 " + pct(a, 1) + " · 기본 피해 기준";
+          $("optBattleText").textContent += "  ·  " + (buffMode === "auto" ? $("optDuration").value + "초" + ($("optSilvia").checked ? " · 실비아" : "") + " · 신비 " + pct(a, 1) : buffMode === "off" ? "신비 미적용" : "신비 직접 " + pct(a, 1));
+          setOn("optDurationPresets", "duration", buffMode === "auto" ? String(Number($("optDuration").value)) : "");
+          const burst = $("optDurationPresets").querySelector("[data-burst]");
+          burst.classList.toggle("on", buffMode === "direct" && Number($("optAlpha").value) === 70);
+          burst.setAttribute("aria-pressed", String(buffMode === "direct" && Number($("optAlpha").value) === 70));
+          $("optOtherShare").textContent = other > 0 ? "정규화 " + pct(other, 1) : "";
+          for (const r of rows) {
+            if ($("optShare" + r.id)) $("optShare" + r.id).textContent = pct(r.share, 1);
+            if ($("optAlphaUsed" + r.id)) $("optAlphaUsed" + r.id).textContent = pct(r.alpha, 1);
+            $("optCurC" + r.id).textContent = "현재 " + fmt(r.c) + " (" + short(r.c) + ")";
+            $("optCurD" + r.id).textContent = "현재 " + fmt(r.d) + " (" + short(r.d) + ")";
+            $("optCurrentWarn" + r.id).textContent = cutWarning(r.c, r.d, y);
           }
-        } else if (b.dataset.duration) {
-          optPresetDuration = Number(b.dataset.duration);
-          $("optAlpha").value = shinbiAlphaPctFor(optPresetDuration, optSilvia);
+          const below = rows.filter((r) => cutWarning(r.c, r.d, y));
+          if (below.length) $("optCurrentCutSummary").textContent = "현재 수렴 컷 미달: " + below.map((r) => r.name || "딜러").join(", ");
+          const boss = $("optContent").value === "manual" ? "직접 입력" : $("optContent").selectedOptions[0].textContent + " " + $("optStage").selectedOptions[0].textContent + ($("optPresetHint").textContent.includes("직접 수정") ? " (수정)" : "");
+          const buff = buffMode === "off" ? "신비 미적용" : buffMode === "direct" ? "신비 직접 " + pct(a, 4) : $("optDuration").value + "초 · 실비아 " + ($("optSilvia").checked ? "편성" : "미편성") + " · 신비 " + pct(a, 4);
+          const conditions = boss + " | 적 저항 " + fmt(y) + " / t " + t + " | " + buff;
+          const dealerLabel = (r, i) => (r.name || "딜러") + " (" + pct(r.share, 2) + ", " + (active()[i].type === "basic" ? "평타" : "스킬") + ", α " + pct(r.alpha, 4) + ")";
+
+          if (tab === "growth") {
+            const delta = number($("optDelta").value, "투자량", 0, 1e8, true);
+            setOn("optDeltaPresets", "delta", String(delta));
+            const best = cachedOpt(rows, y, t, delta), x = best.x, d = delta - x, after = rows.map((r) => ({ c: r.c + x, d: r.d + d }));
+            const strat = [delta, 0].map((v) => ({ g: gainFor(rows, y, t, delta, v) }));
+            const share = delta ? x / delta : 0, flat = allocationFlat(rows, y, t, delta, best);
+            const direction = allocationDirection(delta, x, flat);
+            const cutRows = rows.map((r, i) => [r.name || "딜러", cutWarning(after[i].c, after[i].d, y)]).filter((r) => r[1]);
+            $("optGrowthResult").innerHTML = `<div class="hero"><div class="hero-top"><b>기대 피해 증가<small>추가 스탯 +${fmt(delta)}</small></b><div class="gain">${signed(best.gain)}</div></div>
+              ${flat ? `<p>${direction}</p>` : `<div class="split"><div class="crit" style="width:${100 * share}%"></div><div class="dmg" style="width:${100 * (1 - share)}%"></div></div><div class="split-labels"><span class="crit-color"><small>치명 · ${pct(share, 1)}</small>+${fmt(x)}</span><span class="dmg-color"><small>치피 · ${pct(1 - share, 1)}</small>+${fmt(d)}</span></div>`}
+              <div class="compare">${flat ? "" : `<span>치명만 <strong>${signed(strat[0].g)}</strong></span><span>치피만 <strong>${signed(strat[1].g)}</strong></span>`}<small>${scope}${delta > 5000 ? " · 근사 탐색" : ""}</small></div></div>
+              ${!flat && cutRows.length ? `<p class="warn">배분 후 수렴 컷 미달 · ${cutRows.map(([n, w]) => esc(n) + " (" + esc(w) + ")").join(" / ")}</p>` : ""}
+              <div class="growth-actions"><button type="button" data-apply-growth="1" ${flat ? "disabled" : ""}>추천 배분을 목표에 적용</button><button type="button" data-copy-result="1">결과 복사</button></div>
+              <details class="fold" data-mode="${mode}" id="optEffectInfo" ${effectOpen}><summary>딜러별 투자 효과${flat ? "" : " · 치확과 치피 변화"}</summary>${investmentTable(rows, y, t, delta, x, flat)}</details>
+              <details class="fold" data-mode="${mode}" id="optRoadInfo" ${roadOpen}><summary>투자량별 추천 배분</summary>${roadmap(rows, y, t, delta, best)}<p class="hint">추가 스탯을 누르면 해당 투자량으로 계산합니다. 5,000 초과는 근사 탐색입니다.</p></details>`;
+            lastCopy = [
+              "[치명·치피 추천 배분]", conditions, scope,
+              "추가 " + fmt(delta) + " / " + (flat ? "특정 배분 없음" : "치명 +" + fmt(x) + " · 치피 +" + fmt(d)) + " / 기대 피해 " + signed(best.gain) + (delta > 5000 ? " (근사 탐색)" : ""),
+              "치명 전액 " + signed(strat[0].g) + " / 치피 전액 " + signed(strat[1].g),
+              ...rows.map((r, i) => "• " + dealerLabel(r, i) + ": " + fmt(r.c) + " / " + fmt(r.d) + (flat ? "" : " → " + fmt(after[i].c) + " / " + fmt(after[i].d) + " (" + signed(expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1) + " · 기여 " + signed(r.share * (expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1)) + "p)"))
+            ].join("\n");
+          } else {
+            const after = active().map((r, i) => ({
+              c: number(r.gc, "딜러 " + (i + 1) + " 목표 치명", 0, 1e10, true),
+              d: number(r.gd, "딜러 " + (i + 1) + " 목표 치피", 0, 1e10, true)
+            }));
+            const g = relativeGain(rows, y, t, after);
+            for (let i = 0; i < rows.length; i++) $("optGoalWarn" + rows[i].id).textContent = cutWarning(after[i].c, after[i].d, y);
+            const trend = Math.abs(g) < 1e-12 ? "even" : g > 0 ? "up" : "down";
+            const trendLabel = { up: "기대 피해 상승", down: "기대 피해 하락", even: "기대 피해 동일" }[trend];
+            const goalGain = trend === "even" ? "0.000%" : Math.abs(g) < 0.000005 ? signed(g, 6) : signed(g);
+            const singleDetail = mode === "single"
+              ? `<div class="compare"><span>치확 <strong>${pct(critRate(rows[0].c, y, t).rate, 2)} → ${pct(critRate(after[0].c, y, t).rate, 2)}</strong></span><span>치피 배율 <strong>×${critMultiplier(rows[0].d, y, t).mult.toFixed(3)} → ×${critMultiplier(after[0].d, y, t).mult.toFixed(3)}</strong></span></div>`
+              : "";
+            $("optGoalResult").innerHTML = `<div class="hero goal-${trend}"><div class="hero-top"><div><small>현재 스탯 대비</small><h2>${trendLabel}</h2><p class="result-scope">${scope}</p></div><div class="gain ${trend === "down" ? "loss" : trend === "even" ? "neutral" : ""}">${goalGain}</div></div>${singleDetail}</div>
+              <details class="fold" data-mode="${mode}" id="optGoalInfo" ${goalOpen}><summary>딜러별 변화</summary>${metricsTable(rows, after, y, t)}</details><div class="copybar"><button type="button" data-copy-result="1">결과 복사</button></div>`;
+            lastCopy = [
+              "[치명·치피 목표 스탯 비교]", conditions, scope, trendLabel + " " + goalGain,
+              ...rows.map((r, i) => "• " + dealerLabel(r, i) + ": " + fmt(r.c) + " / " + fmt(r.d) + " → " + fmt(after[i].c) + " / " + fmt(after[i].d) + " (" + signed(expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1) + " · 기여 " + signed(r.share * (expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1)) + "p)")
+            ].join("\n");
+          }
+          $("optJumpGain").href = tab === "goal" ? "#optGoalResult" : "#optGrowthResult";
+          const shownGain = document.querySelector("#view-opt .gain");
+          $("optMiniResult").textContent = shownGain?.textContent || "";
+          $("optMiniResult").classList.toggle("loss", !!shownGain?.classList.contains("loss"));
+        } catch (e) {
+          $("optMiniResult").textContent = "입력 확인";
+          $("optJumpGain").href = "#optResultArea";
+          $("optError").textContent = e.message;
+          if (/^(적 저항|보정계수|전투 시간|공통 버프)/.test(e.message)) $("optBattle").open = true;
+          if (!lastContext) {
+            $("optOtherShare").textContent = "";
+            for (const r of active()) {
+              if ($("optShare" + r.id)) $("optShare" + r.id).textContent = "—";
+              if ($("optAlphaUsed" + r.id)) $("optAlphaUsed" + r.id).textContent = "—";
+            }
+          }
         }
-        updateOpt();
-      });
-    });
-
-    $("optSyncDepth").addEventListener("click", () => {
-      const st = getSelectedDeepseaStats();
-      optImportedDeepsea = st.estimate ? $("invMonsterTitle").textContent.replace(" · 방어와 저항", "") : "";
-      setStatInput("optY", st.critRes);
-      optContentVals.deepsea = st.d;
-      selectOptContent("deepsea");
-      const c1 = parseStatInput("myCrit");
-      const c2 = parseStatInput("myCritDmg");
-      if (c1 !== null && c1 > 0) setStatInput("optX1", c1);
-      if (c2 !== null && c2 > 0) setStatInput("optX2", c2);
-      updateOpt();
-    });
-
-    function selectOptContent(content) {
-      if (optContent !== content) {
-        optShortBattle = false;
-        optPresetDuration = optDefaultDurationByContent[content];
-        $("optAlpha").value = shinbiAlphaPctFor(optPresetDuration, optSilvia);
       }
-      optContent = content;
-      applyContentSlider("optT", optContent, optContentVals, "crit");
-    }
 
-    function syncOptYFromContent() {
-      optImportedDeepsea = "";
-      const cfg = CONTENT_T_CONFIG[optContent];
-      const curVal = readContentVal("optT", optContent, optContentVals);
-      const { y } = cfg.resolve(curVal, "crit");
-      setStatInput("optY", y);
-      updateOpt();
-    }
-
-    bindCommaInput("optY", updateOpt);
-    bindCommaInput("optX1", updateOpt);
-    bindCommaInput("optX2", updateOpt);
-    $("optT").addEventListener("input", syncOptYFromContent);
-    document.querySelectorAll("#optTChips .chip-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        selectOptContent(b.dataset.content);
-        syncOptYFromContent();
+      const setTab = (v) => {
+        tab = v;
+        $("optJumpGain").href = v === "goal" ? "#optGoalResult" : "#optGrowthResult";
+        setOn("optTabs", "tab", v);
+        visible("optGrowthPanel", v === "growth");
+        visible("optGoalPanel", v === "goal");
+      };
+      const setBuff = (v) => {
+        buffMode = v;
+        setOn("optBuffMode", "buff", v);
+        visible("optBuffAuto", v === "auto");
+        visible("optBuffDirect", v === "direct");
+        visible("optDurationPresets", v !== "off");
+        renderDealers();
+      };
+      const bindSegment = (id, key, fn) => $(id).addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || !b.dataset[key]) return;
+        setOn(id, key, b.dataset[key]);
+        fn(b.dataset[key]);
+        render();
       });
-    });
 
-    document.querySelectorAll(".opt-rtab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        optResultView = btn.dataset.optView;
-        document.querySelectorAll(".opt-rtab-btn").forEach((b) => {
-          const on = b.dataset.optView === optResultView;
-          b.classList.toggle("active", on);
-          b.setAttribute("aria-selected", String(on));
+      bindSegment("optDealerMode", "mode", (v) => { mode = v; renderDealers(); });
+      bindSegment("optWeightMode", "weight", (v) => { weightMode = v; renderDealers(); });
+      bindSegment("optBuffMode", "buff", setBuff);
+      bindSegment("optTabs", "tab", setTab);
+
+      $("optDurationPresets").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.burst) { $("optAlpha").value = "70"; setBuff("direct"); }
+        else if (b.dataset.duration) { $("optDuration").value = b.dataset.duration; if (buffMode !== "auto") setBuff("auto"); }
+        render();
+      });
+      $("optContent").addEventListener("change", () => { refreshPreset(true); render(); });
+      $("optStage").addEventListener("change", () => { refreshPreset(); render(); });
+      for (const id of ["optRes", "optT", "optDuration", "optAlpha", "optDelta"]) {
+        $(id).addEventListener("input", () => {
+          if ((id === "optRes" || id === "optT") && $("optContent").value !== "manual") {
+            $("optPresetHint").textContent = "프리셋에서 직접 수정한 값입니다.";
+          }
+          render();
         });
-        $("optRebalancePanel").hidden = optResultView !== "rebalance";
-        $("optGrowthPanel").hidden = optResultView !== "growth";
-        $("btnCopyOpt").textContent = optResultView === "growth"
-          ? "📋 추가 성장 방향 텍스트 복사"
-          : "📋 배분 결과 텍스트 복사";
+      }
+      $("optAlphaRange").addEventListener("input", () => { $("optAlpha").value = $("optAlphaRange").value; render(); });
+      $("optSilvia").addEventListener("change", render);
+      $("optOther").addEventListener("input", () => { otherValues[weightMode] = $("optOther").value; render(); });
+      $("optDealers").addEventListener("input", (e) => {
+        const key = e.target.dataset.key;
+        if (!key) return;
+        const r = dealers.find((x) => x.id === Number(e.target.closest(".dealer").dataset.id));
+        r[key] = e.target.value;
+        if (key === "alpha") e.target.closest("details").querySelector("summary").firstChild.nodeValue = r.alpha !== "" ? "직접 α " : "신비 α ";
+        if (key === "name") renderGoals();
+        render();
       });
-    });
-
-    document.querySelectorAll("#optGrowthChips .chip-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        if (b.dataset.deltaPct) {
-          optGrowthPctMode = true;
-        } else {
-          optGrowthPctMode = false;
-          setStatInput("optGrowthDelta", Number(b.dataset.delta));
+      $("optDealers").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const r = dealers.find((x) => x.id === Number(b.closest(".dealer").dataset.id));
+        if (!r) return;
+        if (b.dataset.type) {
+          if (r.type === b.dataset.type) return;
+          r.type = b.dataset.type;
+          r.advanced = false;
+          renderDealers();
+          render();
+          $("optDealers").querySelector('[data-id="' + r.id + '"] [data-type="' + r.type + '"]')?.focus({ preventScroll: true });
+          return;
         }
-        updateOpt();
+        if (b.dataset.resetAlpha) { r.alpha = ""; r.advanced = false; renderDealers(); render(); return; }
+        if (b.dataset.remove && mode === "multi" && dealers.length > 2) {
+          dealers = dealers.filter((x) => x.id !== r.id);
+          renderDealers();
+          render();
+        }
       });
-    });
+      $("optAddDealer").addEventListener("click", () => {
+        if (dealers.length >= 5) return;
+        const id = nextId++;
+        dealers.push({ id, name: "딜러 " + id, type: "skill", c: "500000", d: "500000", relative: "0", absolute: "0", alpha: "", gc: "500000", gd: "500000", advanced: false });
+        renderDealers();
+        render();
+      });
+      $("optDeltaPresets").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-delta]");
+        if (b) { $("optDelta").value = fmt(Number(b.dataset.delta)); render(); }
+      });
+      $("optGoals").addEventListener("input", (e) => {
+        const k = e.target.dataset.key;
+        if (!k) return;
+        const el = e.target.closest(".goal-row"), r = dealers.find((x) => x.id === Number(el.dataset.id));
+        if (k === "dc" || k === "dd") {
+          const gk = k === "dc" ? "gc" : "gd", ck = k === "dc" ? "c" : "d";
+          const d = parseValue(e.target.value), base = parseValue(r[ck]), target = base + d;
+          r[gk] = Number.isInteger(target) && target >= 0 && target <= 1e10 ? String(target) : "";
+          el.querySelector('[data-key="' + gk + '"]').value = display(r[gk]);
+        } else {
+          r[k] = e.target.value;
+        }
+        render();
+      });
+      $("optGoals").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-copy]");
+        if (!b) return;
+        const r = dealers.find((x) => x.id === Number(b.dataset.copy));
+        r.gc = r.c;
+        r.gd = r.d;
+        renderGoals();
+        render();
+      });
+      $("optCopyAll").addEventListener("click", () => {
+        for (const r of active()) { r.gc = r.c; r.gd = r.d; }
+        renderGoals();
+        render();
+      });
+      function applyBest() {
+        try {
+          const { rows, y, t } = context();
+          const delta = number($("optDelta").value, "투자량", 0, 1e8, true);
+          const b = cachedOpt(rows, y, t, delta);
+          if (allocationFlat(rows, y, t, delta, b)) throw Error("특정 배분을 권장할 수 없는 조건입니다. 목표값은 직접 입력하십시오.");
+          if (rows.some((r) => r.c + b.x > 1e10 || r.d + delta - b.x > 1e10)) throw Error("추천 목표 스탯이 입력 범위를 초과합니다.");
+          for (const rr of rows) {
+            const r = dealers.find((x) => x.id === rr.id);
+            r.gc = String(rr.c + b.x);
+            r.gd = String(rr.d + delta - b.x);
+          }
+          renderGoals();
+          setTab("goal");
+          render();
+        } catch (e) {
+          $("optError").textContent = e.message;
+        }
+      }
+      $("optApplyBest").addEventListener("click", applyBest);
+      async function copyResult(btn) {
+        if (!lastCopy) return;
+        const text = lastCopy;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.cssText = "position:fixed;left:-9999px";
+          document.body.append(ta);
+          ta.select();
+          try { ok = document.execCommand("copy"); } catch {}
+          ta.remove();
+        }
+        if (ok) {
+          btn.textContent = "복사 완료";
+          setTimeout(() => { if (btn.isConnected) btn.textContent = "결과 복사"; }, 1500);
+        } else {
+          window.prompt("아래 결과를 복사하십시오.", text);
+        }
+      }
+      $("optGrowthResult").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.applyGrowth) {
+          applyBest();
+          if (tab === "goal" && getComputedStyle($("optJumpGain").parentNode).display !== "none") $("optResultArea").scrollIntoView();
+        } else if (b.dataset.copyResult) {
+          copyResult(b);
+        } else if (b.dataset.roadDelta) {
+          const selected = b.dataset.roadDelta;
+          $("optDelta").value = fmt(Number(selected));
+          render();
+          $("optGrowthResult").querySelector('[data-road-delta="' + selected + '"]')?.focus({ preventScroll: true });
+        }
+      });
+      $("optGoalResult").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-copy-result]");
+        if (b) copyResult(b);
+      });
+      $("view-opt").addEventListener("focusout", (e) => {
+        const el = e.target;
+        if (!el.matches("input.formatted")) return;
+        const n = parseValue(el.value);
+        if (!Number.isFinite(n)) return;
+        el.value = display(el.value, el.classList.contains("goal-delta"));
+      });
+      const navShell = document.querySelector(".mobile-nav-shell");
+      if (navShell) {
+        new ResizeObserver(() => $("view-opt").style.setProperty("--opt-nav-height", navShell.offsetHeight + "px")).observe(navShell);
+      }
 
-    bindCommaInput("optGrowthDelta", () => {
-      optGrowthPctMode = false;
-      updateOpt();
-    });
-
-    $("btnCopyOpt").addEventListener("click", () => {
-      const text = optResultView === "growth" ? lastOptGrowthSummary : lastOptSummary;
-      const msg = optResultView === "growth" ? "추가 성장 방향 결과를 복사했습니다" : "배분 비교 결과를 복사했습니다";
-      window.__copyWithFeedback(text, msg);
-    });
+      setOn("optDealerMode", "mode", mode);
+      setOn("optWeightMode", "weight", weightMode);
+      $("optContent").value = "frontier";
+      refreshPreset(true);
+      renderDealers();
+      setOn("optBuffMode", "buff", buffMode);
+      return render;
+    }
 
     // ===== TAB 4: 엘리아스 프론티어 보스 자료 정리 =====
     const FR_DEATH_RATIO = 2.250046119; // 인게임 핵불맛1~마그맛2 실측 6개 구간 공통 비율
@@ -7474,7 +7606,7 @@
         invasion: { group: "boss",     cat: "보스 · 전투", title: "침략",                desc: "난이도와 스테이지별 몬스터 배치, 방어력과 치명 저항을 확인합니다." },
         sim:      { group: "analysis", cat: "스탯 분석",   title: "치피 · 공방 시뮬레이터", desc: "공격·방어 스탯 대비 치명 배율 및 공방 딜 계수 곡선을 확인합니다." },
         skills:   { group: "analysis", cat: "스탯 분석", title: "사도 스킬 도감", desc: "140명 사도의 저학년·고학년 스킬 Lv.1~13 레벨별 효과를 비교합니다." },
-        opt:      { group: "analysis", cat: "스탯 분석",   title: "치명 · 치피 최적 배분", desc: "치명과 치피의 합을 고정해, 적 저항을 넘긴 뒤 치피 투자가 유리해지는 구간을 가늠합니다." },
+        opt:      { group: "analysis", cat: "스탯 분석",   title: "치명 · 치피 최적 배분", desc: "추가 스탯 배분 방향과 목표 스탯 변화에 따른 치명 기대 피해 증감을 1명·파티 기준으로 비교합니다." },
       };
 
       const lastViewByGroup = { gacha: "pickup", boss: "deepsea", analysis: "sim" };
@@ -7488,7 +7620,7 @@
         // Context bar
         document.getElementById("ctxCategory").textContent = meta.cat;
         document.getElementById("ctxTitle").textContent = meta.title;
-        document.getElementById("ctxPrototype").hidden = viewId !== "opt";
+        document.getElementById("ctxPrototype").hidden = true;
         document.getElementById("ctxDesc").textContent = meta.desc;
 
         // Mobile tabs
