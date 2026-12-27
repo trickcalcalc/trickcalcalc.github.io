@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=72251a9b5ba4663be1dbce8d65edead25c469ede88dd5945298bbdacb049b9c9 -->
+<!-- build_calc.py | edit src/ | sha256=3b9cc5564991d31e637e5771e3f9cda975f73fd4dc413b385c1c7db66022bcb1 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -257,6 +257,7 @@
 
     .nav-subbar.active { display: grid; }
     .nav-subbar[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-subbar[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .nav-subbar[data-cols="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .nav-sub-btn {
@@ -283,6 +284,7 @@
     @media (max-width: 380px) {
       .nav-subbar[data-cols="5"] .nav-sub-btn { padding-inline: 1px; font-size: .65rem; }
     }
+    .nav-subbar[data-cols="4"] .nav-sub-btn { padding-inline: 1px; font-size: clamp(10px, 3vw, 13px); }
     .nav-sub-btn.active {
       background: var(--accent-bg);
       color: var(--accent);
@@ -341,16 +343,22 @@
     .prototype-badge {
       display: inline-block;
       margin-inline-start: 4px;
-      padding: 2px 7px;
-      border: 1px solid var(--accent);
+      padding: 2px 8px;
+      border: 1px solid #d97706;
       border-radius: 999px;
-      background: var(--accent-bg);
-      color: var(--accent);
+      background: #fef3c7;
+      color: #92400e;
       font-size: .68rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0;
       line-height: 1.25;
       white-space: nowrap;
+      vertical-align: middle;
+    }
+    :root[data-resolved-theme="dark"] .prototype-badge {
+      background: rgba(245, 158, 11, .22);
+      border-color: rgba(251, 191, 36, .65);
+      color: #fbbf24;
     }
 
     .context-desc {
@@ -545,8 +553,8 @@
 
     .field { margin-bottom: 13px; }
     .field:last-child { margin-bottom: 0; }
-    :root { --opt-purple: #7549b4; --opt-green: #007653; --opt-warn: #995007; }
-    :root[data-resolved-theme="dark"] { --opt-purple: #c5a2ff; --opt-green: var(--ok); --opt-warn: var(--warn); }
+    :root { --opt-purple: #7549b4; --opt-green: #007653; --opt-warn: #995007; --opt-atk: #a85b08; --opt-proto-bg: #fffbeb; --opt-proto-border: #f59e0b; --opt-proto-accent: #d97706; --opt-proto-text: #92400e; }
+    :root[data-resolved-theme="dark"] { --opt-purple: #c5a2ff; --opt-green: var(--ok); --opt-warn: var(--warn); --opt-atk: #df9439; --opt-proto-bg: rgba(245, 158, 11, .12); --opt-proto-border: rgba(245, 158, 11, .35); --opt-proto-accent: #f59e0b; --opt-proto-text: #fcd34d; }
     #view-opt {
       box-sizing: border-box;
       container: opt / inline-size;
@@ -784,6 +792,154 @@
         .presets, .hero-top, .compare, .growth-actions { flex-wrap: wrap; }
         .hero { padding: 10px; }
         .amount { font-size: 13px; }
+      }
+      .gline, .gnum, .gfold summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .gline { margin: 14px 0 9px; flex-wrap: wrap; }
+      .gpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 6px; }
+      .gpair label { font-size: 13px; font-weight: 650; display: grid; gap: 6px; min-width: 0; }
+      .gnum { font-size: 13px; color: var(--muted); min-width: 0; }
+      .gline .gnum { width: 100px; white-space: nowrap; }
+      :is(#optGoldBox, #optBoardArea) input { width: 100%; min-width: 0; text-align: right; font-size: 16px; padding: 8px; box-sizing: border-box; }
+      .gfold { border-block: 1px solid var(--line); padding: 10px 0; margin: 12px 0; font-size: 13px; }
+      .gfold summary { cursor: pointer; justify-content: flex-start; flex-wrap: wrap; }
+      .gfold summary::before { content: "▸"; }
+      .gfold[open] summary::before { content: "▾"; }
+      .gfold summary span { margin-left: auto; color: var(--blue); font-size: 12px; overflow-wrap: anywhere; }
+      .gfold a { color: var(--blue); text-decoration: underline; }
+      .gates { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); text-align: center; align-items: center; gap: 6px; font-size: 12px; margin: 12px 0; }
+      .gates input { text-align: center !important; }
+      .gplan { font-size: 13px; line-height: 1.65; margin-top: 8px; }
+      .gline .kind { display: flex; width: auto; }
+      .gline .kind button { font-size: 13px; white-space: nowrap; padding: 7px 11px; min-height: 34px; }
+      .gline .hide { display: none !important; }
+      .goldChips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+      .goldChips button { padding: 6px 0; min-width: 0; font-size: 13px; min-height: 32px; border-radius: 7px; white-space: nowrap; color: var(--muted); background: var(--surface-2); border: 1px solid transparent; }
+      .goldChips button:is(.on, :hover) { background: var(--accent-bg); color: var(--blue); border-color: var(--accent-border); }
+      #optGoldHint, .gstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+      #optGoldHint { margin: 6px 0; color: var(--muted); }
+      #optGoldHint span { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; }
+      #optGoldHint b { white-space: nowrap; font-weight: 650; }
+      #optAsideBox { margin: 10px 0; padding: 9px 0; }
+      #optAsideBox summary { flex-wrap: wrap; gap: 4px 6px; }
+      #optAsideState { min-width: 0; overflow-wrap: anywhere; }
+      .goldDealer { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+      .gwho { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 13px; margin-bottom: 8px; overflow-wrap: anywhere; }
+      .gstats small { display: block; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      .gcompare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 12px; color: var(--muted); margin-top: 9px; }
+      .gcompare div { padding: 6px 0; border-radius: 7px; background: var(--surface-2); }
+      .gcompare b { display: block; color: var(--text); font-size: 13px; margin-top: 3px; overflow-wrap: anywhere; }
+      .gcompare .prefer b { text-decoration: underline; text-underline-offset: 3px; }
+      .gcompare .picked { background: var(--accent-bg); }
+      .gcompare .picked b { color: var(--blue); }
+      .groad :is(td, th) { padding: 6px 3px; }
+      .groad button { padding: 5px 7px; }
+      :is(#optRankInfo, #optRoadInfo) table:not(.road-table) { width: 100%; min-width: 0; table-layout: fixed; }
+      :is(#optRankInfo, #optRoadInfo) table:not(.road-table) :is(td, th):last-child { width: 31%; }
+      .ratioTrack { display: block; height: 4px; border-radius: 4px; margin: 5px 0 0; background: linear-gradient(to right, var(--blue) var(--share), var(--purple) var(--share)); }
+      .groad .ratioCell { text-align: center; }
+      &.withAttack .critOnly { display: none !important; }
+      &:not(.withAttack) .atkOnly { display: none !important; }
+      &.withAttack .triple, &.withAttack #optGoldHint { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .turn { display: grid; gap: 5px; padding: 12px 14px; margin: 12px 0; background: var(--accent-bg); border-radius: 12px; border-left: 3px solid var(--blue); font-size: 13px; line-height: 1.52; }
+      .turn b { font-size: 16px; color: var(--blue); }
+      .turn small { font-size: 12px; color: var(--muted); }
+      .turn span { word-break: keep-all; overflow-wrap: anywhere; }
+      .triRow { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; margin: 8px 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .triRow b { color: var(--text); font-variant-numeric: tabular-nums; }
+      .triHero .triRow b { margin-left: auto; }
+      .triHero strong { color: var(--blue); }
+      .triHero .hero-top { margin: 10px 0; gap: 8px; }
+      .triHero .gain { font-size: clamp(20px, 2vw, 28px); line-height: 1.3; }
+      .triHero .gplan { margin: 6px 0 15px; }
+      .triHero .hint { margin: 12px 0 0; }
+      .atkInput { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-bottom: 12px; }
+      .atkInput .kind button { min-height: 39px; }
+      .atkColor, .atk-color { color: var(--opt-atk); }
+      .atkFill { background: #eca348; }
+      .gline .check { display: inline-flex; align-items: center; gap: 8px; width: auto; white-space: nowrap; font-size: 14px; cursor: pointer; }
+      input[type="checkbox"] { width: 17px !important; height: 17px; padding: 0; margin: 0; flex: none; }
+      .gline small.hint { margin: 0; }
+      #optGateBox summary span { font-size: 12px; }
+      .triple .gnum { gap: 3px; }
+      .triple input { min-width: 0; padding-inline: 5px; }
+      .goal-row > .goal-field { margin: 10px 0; }
+      .proto-info {
+        font-size: 13px;
+        color: var(--opt-proto-text);
+        background: var(--opt-proto-bg);
+        border: 1px solid var(--opt-proto-border);
+        border-left: 3.5px solid var(--opt-proto-accent);
+        border-radius: 9px;
+        padding: 8px 12px;
+        margin: 0 0 12px;
+        line-height: 1.55;
+      }
+      .proto-info summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 650;
+        color: inherit;
+        cursor: pointer;
+      }
+      .proto-info summary::-webkit-details-marker { display: none; }
+      .proto-info summary:hover { background: transparent; color: inherit; }
+      .proto-info .proto-more { font-style: normal; font-size: 12px; font-weight: 600; opacity: .85; white-space: nowrap; }
+      .proto-info[open] .proto-more { font-size: 0; }
+      .proto-info[open] .proto-more::after { content: "접기 ▴"; font-size: 12px; }
+      .proto-info p { margin: 6px 0 0; color: var(--text); font-size: 12.5px; }
+      #optEnemyRow { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      #optEnemy { margin: 0; min-width: 0; flex: 1 1 128px; }
+      .proto-result { font-size: 12px; color: var(--muted); margin: 6px 0; }
+      #optBoardArea { margin-top: 16px; scroll-margin-top: calc(var(--opt-nav-height, 0px) + 58px); }
+      #optBoardArea h2 { margin-bottom: 14px; }
+      #optBoardArea input[aria-invalid="true"] { border-color: #e87474; }
+      #optAnalysisArea { margin-top: 16px; container: result / inline-size; }
+      #optAnalysisArea > summary { font-size: 16px; font-weight: 700; color: var(--text); }
+      #optAnalysisMenu { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 4px; margin-top: 14px; }
+      #optAnalysisMenu button { font-size: 13px; padding: 10px 4px; border-radius: 8px; }
+      #optAnalysisMenu button[aria-pressed="true"] { color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+      #optAnalysisBody .fold > summary { display: none; }
+      #optAnalysisBody .fold { margin-top: 10px; }
+      .dealer.is-folded > :not(.dealer-top) { display: none !important; }
+      .dealer-top input { min-width: 0; }
+      .dealer-toggle { padding: 4px 8px; color: var(--blue); min-width: 32px; min-height: 32px; }
+      @container opt (min-width: 744px) {
+        .layout { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+        #optResultArea.pin { position: sticky; top: calc(var(--opt-nav-height, 0px) + 12px); }
+      }
+      @container opt (max-width: 743px) {
+        .opt-jump.quick { gap: 4px; }
+        .opt-jump.quick a { font-size: 12px; white-space: nowrap; }
+        #optMiniResult { font-size: 12px; }
+      }
+      @container opt (max-width: 500px) {
+        #optGateBox summary { flex-wrap: wrap; }
+        .gline small.hint { font-size: 11px; }
+      }
+      @container opt (max-width: 460px) {
+        #optGoldHint, .gstats { font-size: 12px; gap: 5px; }
+        .gstats small { font-size: 11px; }
+        .groad :is(td, th) { font-size: 12px; padding: 5px 2px; }
+        .gline .kind button { padding-inline: 8px; }
+        :is(#optRankInfo, #optRoadInfo) table:not(.road-table) :is(td, th) { font-size: 12px; padding: 6px 1px; white-space: normal; overflow-wrap: anywhere; }
+        .groad button { font-size: 12px; padding: 5px 1px; width: 100%; }
+        .goldChips { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 36px; }
+        .goldChips button { height: 36px; padding: 0; font-size: 13px; }
+        #optGoldHint span { gap: 2px 6px; }
+      }
+      @container opt (max-width: 420px) {
+        &.withAttack .triple, &.withAttack #optGoldHint { gap: 5px; }
+        .triple label, &.withAttack #optGoldHint { font-size: 11px; }
+        .atkInput .kind button { padding-inline: 11px; }
+        .triHero .gain { font-size: 20px; }
+      }
+      @container opt (max-width: 380px) {
+        .gline .gnum { width: 78px; }
+        .gline .kind button { padding: 7px 8px; }
+        .gpair { gap: 9px; }
       }
     }
     @media (max-width: 1079px) {
@@ -1598,6 +1754,22 @@
         border-radius: 3px;
         background: var(--accent);
       }
+      .side-link:is([data-view="opt"], [data-view="gold"]) {
+        gap: 4px;
+        white-space: nowrap;
+        padding-inline: 10px;
+      }
+      .side-link .proto-tag {
+        display: inline-block;
+        margin-left: auto;
+        color: var(--accent, var(--text));
+        border: 1px solid currentColor;
+        border-radius: 12px;
+        padding: 2px 5px;
+        font-size: 10px;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
 
       .side-controls {
         margin-top: 16px;
@@ -1684,9 +1856,7 @@
   <!-- 모바일/태블릿 헤더 (<1080px) -->
   <header class="mobile-header">
     <a class="brand-link" href="#pickup">
-      <span class="brand-mark">+</span>
       <span>트릭컬 계산기</span>
-      <span class="brand-tag">통합</span>
     </a>
     <div class="ctrl-cluster">
       <select class="theme-select" data-theme-select aria-label="화면 테마">
@@ -1716,10 +1886,11 @@
         <a class="nav-sub-btn" href="#clash2" data-view="clash2">대충돌 2.0</a>
         <a class="nav-sub-btn" href="#invasion" data-view="invasion">침략</a>
       </div>
-      <div class="nav-subbar" data-subbar="analysis" data-cols="3">
-        <a class="nav-sub-btn" href="#sim" data-view="sim">치피 · 공방 시뮬</a>
-        <a class="nav-sub-btn" href="#opt" data-view="opt">치명·치피 배분</a>
-        <a class="nav-sub-btn" href="#skills" data-view="skills">사도 스킬 도감</a>
+      <div class="nav-subbar" data-subbar="analysis" data-cols="4">
+        <a class="nav-sub-btn" href="#sim" data-view="sim">치피·공방</a>
+        <a class="nav-sub-btn" href="#opt" data-view="opt">치명·치피</a>
+        <a class="nav-sub-btn" href="#gold" data-view="gold">황크 효율</a>
+        <a class="nav-sub-btn" href="#skills" data-view="skills">스킬 도감</a>
       </div>
     </nav>
   </div>
@@ -1730,9 +1901,7 @@
     <aside class="side-nav" aria-label="데스크톱 사이드 메뉴">
       <div class="side-brand">
         <a class="brand-link" href="#pickup">
-          <span class="brand-mark">+</span>
           <span>트릭컬 계산기</span>
-          <span class="brand-tag">통합</span>
         </a>
       </div>
 
@@ -1753,8 +1922,9 @@
         <div class="side-group">
           <h2>스탯 분석</h2>
           <a class="side-link" href="#sim" data-view="sim">치피 · 공방 시뮬레이터</a>
-          <a class="side-link" href="#opt" data-view="opt">치명 · 치피 최적 배분</a>
-        <a class="side-link" href="#skills" data-view="skills">사도 스킬 도감</a>
+          <a class="side-link" href="#opt" data-view="opt">치명·치피 최적 배분 <span class="proto-tag">시범</span></a>
+          <a class="side-link" href="#gold" data-view="gold">황크 투자 효율 비교 <span class="proto-tag">시범</span></a>
+          <a class="side-link" href="#skills" data-view="skills">사도 스킬 도감</a>
         </div>
       </nav>
 
@@ -1778,7 +1948,7 @@
           <span class="context-cat" id="ctxCategory">뽑기 · 자원</span>
           <h1 class="context-title">
             <span id="ctxTitle">사도 픽업 계산기</span>
-            <span class="prototype-badge" id="ctxPrototype" hidden>PROTOTYPE</span>
+            <span class="prototype-badge" id="ctxPrototype" hidden>프로토타입</span>
           </h1>
         </div>
         <p class="context-desc" id="ctxDesc">목표 사도 수에 필요한 모집 횟수와 보유 자원 달성 확률을 계산합니다.</p>
@@ -2514,6 +2684,13 @@
       </div>
     </section>
     <section id="view-opt" class="tab-view">
+      <details class="proto-info">
+        <summary><span>⚠ 검증 중인 기능입니다. 참고용으로만 보세요.</span><em class="proto-more">자세히 ▾</em></summary>
+        <p class="critOnly">신비 적용 시간과 사도별 피해 비중으로 기대 피해를 추정합니다. 실제 스킬 사용 시점에 따라 달라질 수 있습니다.</p>
+        <p class="atkOnly">전투 준비 스탯으로 황크 투자 효과를 추정합니다. 고정 공격력 버프, 방어력 감소, 사도별 특수 효과와 보드 해금 비용에 따라 결과가 달라집니다. 두 방어 조건의 결과는 실전 피해의 상한과 하한을 보장하지 않습니다.</p>
+        <p>파티 비교에는 같은 전투가 끝난 뒤 집계된 딜러별 피해량을 권장합니다.</p>
+      </details>
+
       <div class="card controls">
         <div class="boss">
           <b>상대 보스</b>
@@ -2525,6 +2702,7 @@
             <option value="manual">직접 입력</option>
           </select>
           <select id="optStage" aria-label="난이도 및 단계"></select>
+          <label id="optEnemyRow" class="hide">대상<select id="optEnemy" aria-label="대충돌 1.0 대상 보스"></select><small id="optEnemyHint"></small></label>
         </div>
         <details id="optBattle">
           <summary class="config-line"><span id="optBattleText"></span><em>세부 설정 ＋</em></summary>
@@ -2532,7 +2710,12 @@
             <div>
               <div class="content-config">
                 <label>적 치저·치피저<input id="optRes" class="formatted" type="text" inputmode="numeric"><span class="unit" id="optResUnit"></span></label>
-                <label>보정계수 t<input id="optT" type="number" min="0" max="10" step=".01"></label>
+                <label>치명 보정 t<input id="optT" type="number" min="0" max="10" step=".01"></label>
+              </div>
+              <label class="atkOnly">공방 보정 t<input id="optDefT" type="number" min="0" max="10" step=".01"></label>
+              <div class="gpair atkOnly">
+                <label>적 물리 방어력<input id="optPd" class="formatted" inputmode="numeric"></label>
+                <label>적 마법 방어력<input id="optMd" class="formatted" inputmode="numeric"></label>
               </div>
               <div id="optPresetHint" class="hint"></div>
             </div>
@@ -2571,8 +2754,9 @@
       </div>
 
       <nav class="opt-jump quick" aria-label="계산기 바로가기">
-        <a href="#optInputArea">현재 스탯</a>
-        <a href="#optResultArea">배분 · 목표</a>
+        <a href="#optInputArea">사도</a>
+        <a id="optBoardJump" href="#optBoardArea">보드</a>
+        <a href="#optResultArea">배분·목표</a>
         <a href="#optGrowthResult" id="optJumpGain"><span id="optMiniResult"></span> 결과 ↓</a>
       </nav>
 
@@ -2580,12 +2764,13 @@
         <aside class="stack" id="optInputArea">
           <section class="card">
             <div class="head">
-              <h2 id="optStatsTitle">내 최종 스탯</h2>
+              <h2 id="optStatsTitle">전투 준비 스탯</h2>
               <div class="seg" id="optDealerMode">
                 <button type="button" data-mode="single" class="on">1명</button>
                 <button type="button" data-mode="multi">파티</button>
               </div>
             </div>
+            <p class="hint">아티·스펠 장착 후 스킬 발동 전 기준 · 초기값은 예시입니다</p>
             <div id="optWeightArea">
               <div class="seg" id="optWeightMode">
                 <button type="button" data-weight="absolute" class="on">실측 피해 (억)</button>
@@ -2603,7 +2788,48 @@
             </details>
             <details class="section muted">
               <summary>스탯 및 신비 적용 안내</summary>
-              <p class="hint">실측 피해(억)는 합계에 맞춰 자동 환산하며 피해 비중과 따로 저장합니다. 장비·보드·스펠 등이 반영된 전투 스탯을 입력하세요. 저·고학년 스킬의 직접 타격이 주력이면 스킬 주력을, 강화 평타·패시브·일반 스킬이 주력이면 평타 주력을 선택하세요.</p>
+              <p class="hint">피해 비중은 합계에 맞춰 자동 환산하며 실측 피해와 따로 저장합니다. 장비·보드·스펠 등이 반영된 전투 스탯을 입력하십시오. 초기 입력은 검토용 예시입니다. 저·고학년 스킬의 직접 타격이 주력이면 스킬 주력을 선택하세요. 스킬로 바뀐 기본 공격이나 강화 평타가 주력이면 평타 주력을 선택하세요.</p>
+            </details>
+          </section>
+
+          <section class="card" id="optBoardArea">
+            <h2>내 보드 현황</h2>
+            <div class="gpair triple">
+              <label class="atkOnly"><span class="atkColor">보드 공격력</span><span class="gnum"><input id="optBa" inputmode="decimal" value="774">%</span></label>
+              <label><span class="crit-color">보드 치명타</span><span class="gnum"><input id="optBc" inputmode="decimal" value="328">%</span></label>
+              <label><span class="dmg-color">보드 치명피해</span><span class="gnum"><input id="optBd" inputmode="decimal" value="328">%</span></label>
+            </div>
+            <div id="optBoardError" class="error" aria-live="polite"></div>
+            <div id="optGoldHint"></div>
+            <p class="hint">만개 포함 · 기본 100% 제외<span class="atkOnly"> · 물마 통합 +6%p</span></p>
+            <details id="optAsideBox" class="gfold">
+              <summary>어사이드 <span id="optAsideState">미반영</span></summary>
+              <p class="hint atkOnly">공보드는 물리·마법 공통입니다. 어사이드는 딜러의 공격 유형에 맞춰 각각 적용합니다.</p>
+              <div class="gpair">
+                <label class="atkOnly">물리 공격력<span class="gnum"><input id="optAsidePhys" placeholder="선택" inputmode="decimal">%</span></label>
+                <label class="atkOnly">마법 공격력<span class="gnum"><input id="optAsideMagic" placeholder="선택" inputmode="decimal">%</span></label>
+                <label>공용 치명타<span class="gnum"><input id="optAc" placeholder="선택" inputmode="decimal">%</span></label>
+                <label>공용 치명피해<span class="gnum"><input id="optAd" placeholder="선택" inputmode="decimal">%</span></label>
+              </div>
+              <p class="hint"><a href="https://note.trickcal.com/aside" target="_blank" rel="noopener noreferrer">트릭컬 노트 ↗</a> 적용 스탯에서 %만 입력하세요. 저항과 고정값은 제외합니다.</p>
+            </details>
+            <details id="optGateBox" class="hide gfold">
+              <summary>관문별 남은 칸 <span id="optGateSummary"></span></summary>
+              <p class="hint">칠할 수 있는 일반·만개 칸을 합쳐 입력하세요. 선행 비용이 없는 칸만 입력하세요. 빈칸은 0칸입니다.</p>
+              <div class="gates">
+                <span>남은 칸</span><b>1관 · 2개</b><b>2관 · 4개</b><b>3관 · 6개</b>
+                <b class="atkColor atkOnly">공격력</b><input class="atkOnly" id="optGate21" aria-label="공격력 1관 남은 칸" inputmode="numeric" placeholder="0" value="0"><input class="atkOnly" id="optGate22" aria-label="공격력 2관 남은 칸" inputmode="numeric" placeholder="0" value="94"><input class="atkOnly" id="optGate23" aria-label="공격력 3관 남은 칸" inputmode="numeric" placeholder="0" value="182">
+                <b class="crit-color">치명타</b><input id="optGate01" aria-label="치명타 1관 남은 칸" inputmode="numeric" placeholder="0" value="18"><input id="optGate02" aria-label="치명타 2관 남은 칸" inputmode="numeric" placeholder="0" value="110"><input id="optGate03" aria-label="치명타 3관 남은 칸" inputmode="numeric" placeholder="0" value="146">
+                <b class="dmg-color">치피</b><input id="optGate11" aria-label="치피 1관 남은 칸" inputmode="numeric" placeholder="0" value="16"><input id="optGate12" aria-label="치피 2관 남은 칸" inputmode="numeric" placeholder="0" value="110"><input id="optGate13" aria-label="치피 3관 남은 칸" inputmode="numeric" placeholder="0" value="147">
+              </div>
+              <div class="atkOnly">
+                <div class="gline"><b>길막 공보드</b><small class="hint">선행 비용 포함 · 선택</small></div>
+                <div class="gpair">
+                  <label>2관 · 총 8개씩<input aria-label="2관 길막 공보드" id="optBlocked2" inputmode="numeric" placeholder="0"></label>
+                  <label>3관 · 총 12개씩<input aria-label="3관 길막 공보드" id="optBlocked3" inputmode="numeric" placeholder="0"></label>
+                </div>
+                <p class="hint">위 표에서 제외한 칸 중 회수할 수량만 입력하세요. 1칸마다 선행 칸 하나를 추가로 칠하며, 선행 칸의 피해 기여는 0으로 봅니다.</p>
+              </div>
             </details>
           </section>
         </aside>
@@ -2617,7 +2843,26 @@
             <div id="optError" class="error" role="alert" aria-live="polite"></div>
 
             <div id="optGrowthPanel">
-              <div class="invest">
+              <div class="gline critOnly">
+                <b>투자 기준</b>
+                <div class="kind" id="optInvestMode">
+                  <button type="button" data-invest="gold" class="on" aria-pressed="true">황크</button>
+                  <button type="button" data-invest="stat" aria-pressed="false">추가 수치</button>
+                </div>
+              </div>
+              <div id="optGoldBox">
+                <div class="gline">
+                  <b class="atkOnly">보유 황크</b>
+                  <div class="kind critOnly" id="optGoldBasis">
+                    <button type="button" class="on" aria-pressed="true" data-basis="slots">투자 칸 수</button>
+                    <button type="button" data-basis="stock" aria-pressed="false">보유 개수</button>
+                  </div>
+                  <label class="gnum" id="optSlotBox"><input id="optSlots" aria-label="투자 칸 수" inputmode="numeric" value="10">칸</label>
+                  <label class="gnum hide" id="optStockBox"><input id="optStock" aria-label="황크 보유 개수" inputmode="numeric" value="4">개</label>
+                </div>
+                <div class="goldChips" id="optGoldChips" role="group" aria-label="투자량 빠른 선택"></div>
+              </div>
+              <div class="invest hide" id="optStatBox">
                 <label class="amount">추가 스탯<input id="optDelta" class="formatted" type="text" inputmode="numeric" value="100,000"><span id="optDeltaUnit" class="unit"></span></label>
                 <div class="presets" id="optDeltaPresets">
                   <button type="button" data-delta="10000">+1만</button>
@@ -2636,7 +2881,7 @@
                 <h2>딜러별 목표 스탯</h2>
                 <div class="row">
                   <button type="button" class="compact" id="optCopyAll">현재값 전체 복사</button>
-                  <button type="button" class="compact" id="optApplyBest">추천 배분 적용</button>
+                  <button type="button" class="compact" id="optApplyBest">황크 추천 적용</button>
                 </div>
               </div>
               <div class="goal-list" id="optGoals"></div>
@@ -2644,15 +2889,21 @@
               <div id="optGoalResult"></div>
             </div>
           </section>
-
-          <details class="summary-card">
-            <summary>계산 기준과 적용 조건</summary>
-            <p class="muted">공용 보드 성장량은 선택한 모든 딜러의 최종 스탯에 똑같이 더합니다. 각 딜러의 치명 기대 배율을 현재 대비 목표 또는 투자 후 배율로 환산한 뒤, 현재 실측 피해 비중으로 가중합합니다.</p>
-            <div class="note spaced">팀 피해 증가율 = Σ (현재 실측 딜 비중 × 딜러별 기대 배율 변화율)<br>스킬 주력은 전투 중 피해가 고르게 발생한다고 보고 신비 가동률을 적용합니다. 폭딜이 특정 구간에 몰리면 신비 적용률을 직접 지정할 수 있습니다. 평타 주력은 항상 0%로 계산합니다.</div>
-            <p class="hint">공격력, 방어, 스킬 회전, 기타 버프 및 전투 상황은 동일하다고 가정합니다. 결과는 치명 관련 기대 피해 변화량이며 실전 총 피해의 확정값은 아닙니다.</p>
-          </details>
         </section>
       </div>
+
+      <details class="card hide" id="optAnalysisArea">
+        <summary>상세 분석</summary>
+        <div id="optAnalysisMenu" role="group" aria-label="분석 항목"></div>
+        <div id="optAnalysisBody"></div>
+      </details>
+
+      <details class="summary-card">
+        <summary>계산 기준과 적용 조건</summary>
+        <p class="muted">황크 증가량은 현재 스탯 × 칸당 증가량(%p) × 투자 칸 수 ÷ (100 + 보드 % + 어사이드 %)입니다. 공격력·치명·치피 누적 증분은 반올림합니다. 전투 중 고정값과 별도 개인 보정은 제외합니다. 추가 수치 모드는 모든 딜러에게 같은 수치를 더합니다. 각 딜러의 치명 기대 배율을 현재 대비 목표 또는 투자 후 배율로 환산한 뒤, 현재 실측 피해 비중으로 가중합합니다.</p>
+        <div class="note spaced">팀 피해 증가율 = Σ (현재 실측 딜 비중 × 딜러별 기대 배율 변화율)<br>스킬 주력은 전투 중 피해가 고르게 발생한다고 보고 신비 가동률을 적용합니다. 폭딜이 특정 구간에 몰리면 신비 적용률을 직접 지정할 수 있습니다. 평타 주력은 항상 0%로 계산합니다.</div>
+        <p class="hint atkOnly">황크 투자 효율 비교에서는 현재 방어력과 방어력 0에서 공격력 × 방어 보정 × 치명 기대 배율을 각각 비교합니다. 스킬 회전과 치명 관련 버프는 일정하고 공격력은 공보드에 비례한다고 가정합니다. 고정 공격력·방어력 전환·대상 변경 시 달라질 수 있습니다.</p>
+      </details>
     </section>
 
     <!-- ==================================================
@@ -3098,7 +3349,7 @@
     </div>
     <div class="footer" id="footerCombat" hidden>
       ※ 일반 치명타 확률은 난이도 보정 전후에 각각 1%에서 80% 사이로 제한됩니다. 확정 치명타와 면역은 별도 판정입니다.
-      <div id="footerAllocation" hidden>※ 추가 스탯 배분 및 목표 스탯 비교는 치명 관련 기대 피해 변화량 기준이며, 비비(신성) A2 신비 효과는 저·고학년 직접 피해에만 적용됩니다.</div>
+      <div id="footerAllocation" hidden>※ 황크 배분·효율 비교 및 목표 스탯 비교는 검증 중인 프로토타입 추정치입니다. 비비(신성) A2 신비 효과는 저·고학년 직접 피해에만 적용되며, 고정 공격력 버프·방어력 감소·보드 해금 비용에 따라 실전 결과는 달라질 수 있습니다.</div>
     </div>
     <div style="text-align:center;margin-top:12px">
       <img
@@ -5841,14 +6092,22 @@
 
     let optInitialized = false;
     let optRenderFn = null;
+    let optSetScreenFn = null;
 
     function updateOpt() {
       if (!optInitialized) {
         optInitialized = true;
-        optRenderFn = initOptView();
+        const api = initOptView();
+        optRenderFn = api.render;
+        optSetScreenFn = api.setScreen;
       }
       if (optRenderFn) optRenderFn();
     }
+
+    window.__setOptScreen = function (next) {
+      if (!optInitialized) updateOpt();
+      if (optSetScreenFn) optSetScreenFn(next);
+    };
 
     function initOptView() {
       const buildPresets = () => {
@@ -5859,19 +6118,52 @@
           for (let s = cfg.min; s <= cfg.max; s += cfg.step) {
             const r = cfg.resolve(s, "crit");
             let label = `${s}지`;
-            if (key === "deepsea") label = `${s}m`;
-            else if (key === "frontier") {
+            let def;
+            if (key === "deepsea") {
+              label = `${s}m`;
+              const dr = cfg.resolve(s, "def");
+              def = [dr.y, dr.y];
+            } else if (key === "frontier") {
               const m = (FRONTIER_STAGE_NAMES[s - 1] || "").match(/\[([^\]]+)\]/);
               label = m ? m[1] : `${s}단계`;
+              const st = FR_STAGES[s - 1];
+              def = [st.pdef[1], st.mdef[1]];
+            } else {
+              const dr = cfg.resolve(s, "def");
+              def = [dr.y, dr.y];
             }
-            rows.push({ stage: s, label, t: r.t, y: r.y, stageLabel: r.stageLabel });
+            rows.push({ stage: s, label, t: r.t, y: r.y, stageLabel: r.stageLabel, def });
           }
           out[key] = { defaultVal: cfg.defaultVal, rows };
         }
         return out;
       };
 
+      const buildClashTargets = () => {
+        const targets = {};
+        for (const g of [3, 6, 9, 12, 15, 18, 21, 24, 27]) {
+          targets[g] = CLASH_1_BOSSES.map((b, i) => {
+            const row = b.rows.find((x) => Array.isArray(x) && x[0] === g);
+            return { id: String(i), name: b.name, defense: row[4], y: row[6], t: row[9] };
+          });
+        }
+        for (const g of [25, 26]) {
+          const row = CLASH_1_MID_BOSS_ROWS.find((x) => x[0] === g);
+          targets[g] = [{ id: "mid", name: CLASH_1_STAGE_DETAILS[g].name, defense: row[4], y: row[6], t: row[9] }];
+        }
+        for (const g of [28, 29, 30]) {
+          targets[g] = [0, 2].map((idx) => {
+            const b = CLASH_1_BOSSES[idx];
+            const row = b.rows.find((x) => Array.isArray(x) && x[0] === g);
+            const name = idx === 0 ? b.stageDetails[g].name : CLASH_1_STAGE_DETAILS[g].name;
+            return { id: String(idx), name, defense: row[4], y: row[6], t: row[9] };
+          });
+        }
+        return targets;
+      };
+
       const OPT_PRESETS = buildPresets();
+      const clashTargets = buildClashTargets();
       const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
       const sum = (xs) => xs.reduce((a, b) => a + b, 0);
       const expected = (c, d, y, t, a) => optExpectedMult(c, d, y, t, a);
@@ -5941,6 +6233,137 @@
         return { x: bx, gain: bv };
       }
 
+      function attackRatio(r, x, t) {
+        const hit = (v) => v * defCapMultiplier(v, r.def, r.defT ?? t).mult;
+        return hit(x) / hit(r.atk);
+      }
+
+      function boardAttack(r, n, totals) {
+        const base = 100 + ((r.school === "md" ? totals[3] : totals[2]) ?? totals[2]);
+        return r.atk + Math.round((r.atk * 6 * n) / base);
+      }
+
+      function triSolve(rows, y, t, opt, road = []) {
+        const { limit, stock, available, totals, step } = opt;
+        const budgets = [...new Set([limit, ...road])].sort((a, b) => a - b);
+        const max = budgets.at(-1);
+        const prices = [0, 1, 2].map((k) => {
+          if (!stock) return Array.from({ length: max + 1 }, (_, i) => i);
+          const p = [0];
+          available[k].forEach((n, g) => {
+            while (n-- > 0 && p.at(-1) + 2 * g + 2 <= max) p.push(p.at(-1) + 2 * g + 2);
+          });
+          return p;
+        });
+        const [pc, pd, pa] = prices, L = rows.length;
+        const inc = (v, n, k) => v + Math.round((v * n * step) / (100 + totals[k]));
+        const atk = (r, a) => boardAttack(r, a, totals);
+        const noDef = pa.map((_, a) => rows.map((r) => atk(r, a) / r.atk - 1));
+        const factors = pa.map((_, a) => rows.map((r) => attackRatio(r, atk(r, a), t)));
+        const crit = rows.map((r) => pc.map((_, c) => inc(r.c, c, 0)));
+        const dmg = rows.map((r) => pd.map((_, d) => inc(r.d, d, 1)));
+        const eps = 1e-12;
+        const buckets = Array.from({ length: max + 1 }, () => ({ top: [], lo: null, count: 0, ties: 0 }));
+        const better = (v, w) => !w || v.gain > w.gain + eps || (Math.abs(v.gain - w.gain) <= eps && v.cost < w.cost);
+        const alt = (v, w) => !w || v.zero > w.zero + eps || (Math.abs(v.zero - w.zero) <= eps && v.cost < w.cost);
+        let pure = null, pair = null;
+        const weights = new Float64Array(L);
+        function take(a, c, d, cost, cs) {
+          const bucket = buckets[cost], top = bucket.top, F = factors[a];
+          let gain = cs, zero = cs;
+          for (let i = 0; i < L; i++) {
+            gain += weights[i] * (F[i] - 1);
+            zero += weights[i] * noDef[a][i];
+          }
+          bucket.count++;
+          if (!top.length || gain > top[0].gain + eps) bucket.ties = 1;
+          else if (Math.abs(gain - top[0].gain) <= eps) bucket.ties++;
+          if (top.length === 5 && gain <= top[4].gain + eps && zero <= bucket.lo.zero + eps && a && (c || d)) return;
+          const v = { a, c, d, cost, gain, zero };
+          if (alt(v, bucket.lo)) bucket.lo = v;
+          if (stock ? cost <= limit : cost === limit) {
+            if (!a && cost > 0 && better(v, pair)) pair = v;
+            if (!c && !d && cost > 0 && better(v, pure)) pure = v;
+          }
+          let pos = top.length;
+          while (pos && better(v, top[pos - 1])) pos--;
+          if (pos < 5) {
+            top.splice(pos, 0, v);
+            if (top.length > 5) top.pop();
+          }
+        }
+        for (let c = 0; c < pc.length; c++) {
+          for (let d = 0; d < pd.length && pc[c] + pd[d] <= max; d++) {
+            let cs = 0;
+            for (let i = 0; i < L; i++) {
+              const r = rows[i];
+              const ratio = expected(crit[i][c], dmg[i][d], y, t, r.alpha) / r.base;
+              weights[i] = r.share * ratio;
+              cs += r.share * (ratio - 1);
+            }
+            const spent = pc[c] + pd[d];
+            if (stock) {
+              for (let a = 0; a < pa.length && spent + pa[a] <= max; a++) take(a, c, d, spent + pa[a], cs);
+            } else {
+              for (const n of budgets) if (n >= spent) take(n - spent, c, d, n, cs);
+            }
+          }
+        }
+        function at(n) {
+          const bs = stock ? buckets.slice(0, n + 1) : [buckets[n]];
+          const top = bs.flatMap((b) => b.top).sort((v, w) => (better(v, w) ? -1 : better(w, v) ? 1 : 0)).slice(0, 5);
+          const best = top[0];
+          const lo = bs.reduce((w, b) => (b.lo && alt(b.lo, w) ? b.lo : w), null);
+          return { best, lo, top, ties: sum(bs.map((b) => (b.top.length && Math.abs(best.gain - b.top[0].gain) <= eps ? b.ties : 0))) };
+        }
+        const after = (v) => rows.map((r, i) => ({ atk: atk(r, v.a), c: crit[i][v.c], d: dmg[i][v.d] }));
+        return { ...at(limit), at, after, pure, pair };
+      }
+
+      function goldSolve(rows, y, t, opt) {
+        const { stock, limit, totals, available, step = 8 } = opt;
+        const ceiling = stock && opt.road ? Math.max(limit, ...opt.road) : limit;
+        function prices(caps) {
+          const costs = [0];
+          for (let gate = 0; gate < 3; gate++) {
+            const price = 2 * (gate + 1);
+            for (let i = 0; i < caps[gate] && costs.at(-1) + price <= ceiling; i++) costs.push(costs.at(-1) + price);
+          }
+          return costs;
+        }
+        const costs = stock ? available.map(prices) : null;
+        const max = (k) => (stock ? costs[k].length - 1 : limit);
+        const stat = (v, n, k) => v + Math.round((v * step * n) / (100 + totals[k]));
+        const candidates = [];
+        function evaluate(c, d, cost) {
+          const after = rows.map((r) => ({ c: stat(r.c, c, 0), d: stat(r.d, d, 1) }));
+          const gain = relativeGain(rows, y, t, after);
+          candidates.push({ c, d, cost, after, gain });
+        }
+        if (stock) {
+          let d = max(1);
+          for (let c = 0; c <= max(0); c++) {
+            while (costs[0][c] + costs[1][d] > ceiling) d--;
+            for (let i = d; i >= 0; i--) evaluate(c, i, costs[0][c] + costs[1][i]);
+          }
+        } else {
+          for (let c = 0; c <= limit; c++) evaluate(c, limit - c, limit);
+        }
+        const compare = (a, b) => (Math.abs(a.gain - b.gain) > 1e-12 ? b.gain - a.gain : a.cost - b.cost || Math.abs(a.c - a.d) - Math.abs(b.c - b.d) || b.c - a.c);
+        candidates.sort(compare);
+        const valid = ceiling === limit ? candidates : candidates.filter((v) => v.cost <= limit);
+        const best = valid[0];
+        const ties = valid.filter((v) => Math.abs(v.gain - best.gain) <= 1e-12).length;
+        return {
+          best, ties, top: valid.slice(0, 5), count: valid.length,
+          byBudget: (b) => candidates.find((v) => v.cost <= b),
+          only: [
+            valid.filter((v) => !v.d).reduce((a, b) => (a.c > b.c ? a : b)),
+            valid.filter((v) => !v.c).reduce((a, b) => (a.d > b.d ? a : b))
+          ]
+        };
+      }
+
       const fmt = (x) => Math.round(x).toLocaleString("ko-KR");
       const fmtDec = (x) => Number(x).toLocaleString("ko-KR", { maximumFractionDigits: 12 });
       const signedInt = (x) => (x > 0 ? "+" : "") + fmt(x);
@@ -5955,14 +6378,24 @@
       let weightMode = "absolute";
       let buffMode = "auto";
       let tab = "growth";
+      let invest = "gold";
+      let basis = "slots";
+      let screen = "opt";
+      let clashChoice = "0";
+      const views = {
+        gold: { basis: "stock", invest: "gold", tab: "growth" },
+        opt: { basis: "slots", invest: "gold", tab: "growth" }
+      };
+      const withAttack = () => screen === "gold";
       const otherValues = { relative: "0", absolute: "0" };
       let lastCopy = "";
       let lastContext = null;
       const stageMem = Object.fromEntries(Object.entries(OPT_PRESETS).map(([k, v]) => [k, v.defaultVal]));
       let dealers = [
-        { id: 1, name: "딜러 1", type: "skill", c: "500000", d: "500000", relative: "60", absolute: "600", alpha: "", gc: "500000", gd: "500000", advanced: false },
-        { id: 2, name: "딜러 2", type: "basic", c: "500000", d: "500000", relative: "40", absolute: "400", alpha: "", gc: "500000", gd: "500000", advanced: false }
+        { id: 1, name: "딜러 1", type: "skill", atk: "1000000", school: "md", ga: "1000000", c: "500000", d: "500000", relative: "60", absolute: "600", alpha: "", gc: "500000", gd: "500000", advanced: false },
+        { id: 2, name: "딜러 2", type: "basic", atk: "1000000", school: "pd", ga: "1000000", c: "500000", d: "500000", relative: "40", absolute: "400", alpha: "", gc: "500000", gd: "500000", advanced: false }
       ];
+      const foldedDealers = new Set();
 
       const active = () => (mode === "single" ? dealers.slice(0, 1) : dealers);
       const visible = (id, show) => $(id).classList.toggle("hide", !show);
@@ -5972,8 +6405,9 @@
         b.setAttribute("aria-pressed", String(on));
       });
       const parseValue = (v) => {
-        const text = String(v).trim().replace(/,/g, "");
-        return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) ? Number(text) : NaN;
+        const text = String(v).trim();
+        if (!/^[+-]?(?:\d{1,3}(?:,\d{3})+(?:\.\d*)?|\d+(?:\.\d*)?|\.\d+)$/.test(text)) return NaN;
+        return Number(text.replace(/,/g, ""));
       };
       const number = (v, label, min = 0, max = 1e10, integer = false) => {
         const n = parseValue(v);
@@ -6002,7 +6436,10 @@
       function refreshPreset(reset = false) {
         const c = $("optContent").value;
         $("optBattle").open = c === "manual";
+        visible("optEnemyRow", c === "clash1");
         if (c === "manual") {
+          $("optDefT").value = $("optT").value;
+          $("optPd").value = $("optMd").value = "";
           $("optStage").innerHTML = "<option>직접 입력</option>";
           $("optStage").disabled = true;
           $("optPresetHint").textContent = "적 저항과 보정계수를 직접 입력합니다.";
@@ -6014,25 +6451,48 @@
           $("optStage").value = stageMem[c];
         }
         $("optStage").disabled = false;
-        const r = p.rows.find((row) => row.stage === Number($("optStage").value));
+        let r = p.rows.find((row) => row.stage === Number($("optStage").value));
         if (!r) return;
         stageMem[c] = r.stage;
+        if (c === "clash1") {
+          const g = r.stage <= 24 ? 3 * Math.ceil(r.stage / 3) : r.stage;
+          const options = clashTargets[g];
+          const sel = $("optEnemy");
+          const target = options.find((o) => o.id === clashChoice) || options[0];
+          sel.innerHTML = options.map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("");
+          sel.value = target.id;
+          sel.disabled = options.length === 1;
+          const basisLabel = r.stage <= 24 ? (g - 2) + "-" + g + "지 대표값" : g + "지";
+          $("optEnemyHint").textContent = r.stage <= 24 ? basisLabel : "";
+          visible("optEnemyHint", r.stage <= 24);
+          r = { ...r, def: [target.defense, target.defense], y: target.y, t: target.t, stageLabel: target.name + " · " + basisLabel };
+        }
+        ["optPd", "optMd"].forEach((id, i) => { $(id).value = r.def[i] == null ? "" : fmt(r.def[i]); });
         $("optRes").value = fmt(r.y);
         $("optT").value = r.t;
-        $("optPresetHint").textContent = r.stageLabel;
+        $("optDefT").value = c === "deepsea" ? DEEPSEA_T.defense : r.t;
+        $("optPresetHint").textContent = "기존 계산기 프리셋 · " + r.stageLabel;
       }
       function renderDealers() {
-        $("optStatsTitle").textContent = mode === "multi" ? "파티 딜러 스탯" : "내 최종 스탯";
+        $("optStatsTitle").textContent = mode === "multi" ? "파티 딜러 스탯" : "전투 준비 스탯";
         visible("optWeightArea", mode === "multi");
         visible("optOtherArea", mode === "multi");
         visible("optAddDealer", mode === "multi" && dealers.length < 5);
+        $("optWeightHint").textContent = weightMode === "relative"
+          ? "현재 실측 피해 비율을 입력하면 자동 정규화합니다. 모드별 입력은 따로 보존됩니다."
+          : "실측 피해를 억 단위로 입력합니다. 예: 500억 → 500. 모드별 입력은 따로 보존됩니다.";
         $("optOtherLabel").firstChild.nodeValue = weightMode === "relative" ? "기타 피해 비중" : "기타 실측 피해 (억)";
         $("optOther").value = display(otherValues[weightMode]);
-        $("optDealers").innerHTML = active().map((r) => `<div class="dealer" data-id="${r.id}">
+        $("optDealers").innerHTML = active().map((r, i) => `<div class="dealer ${mode === "multi" && foldedDealers.has(r.id) ? "is-folded" : ""}" data-id="${r.id}">
           <div class="dealer-top ${mode === "single" ? "hide" : ""}">
+            <button type="button" class="dealer-toggle" data-fold="1" aria-label="딜러 ${i + 1} 상세 입력" aria-expanded="${!foldedDealers.has(r.id)}">${foldedDealers.has(r.id) ? "▸" : "▾"}</button>
             <input aria-label="딜러 이름" data-key="name" value="${esc(r.name)}" maxlength="30">
             <span title="환산 피해 비중" class="share ${mode === "single" ? "hide" : ""}"><small id="optShare${r.id}">—</small></span>
             <button type="button" class="remove ${mode === "single" || dealers.length <= 2 ? "hide" : ""}" data-remove="${r.id}" aria-label="딜러 삭제">×</button>
+          </div>
+          <div class="atkInput atkOnly">
+            <label>공격력${niceInput(r.atk, { key: "atk", label: "전투 준비 공격력" })}</label>
+            <div class="seg kind" aria-label="공격 유형">${["pd", "md"].map((k) => `<button type="button" data-school="${k}" class="${r.school === k ? "on" : ""}" aria-pressed="${r.school === k}">${k === "pd" ? "물리" : "마법"}</button>`).join("")}</div>
           </div>
           <div class="grid${mode === "multi" ? 3 : 2}">
             <label>치명타${niceInput(r.c, { key: "c", label: "치명타" })}<span id="optUnitC${r.id}" class="unit"></span></label>
@@ -6060,6 +6520,11 @@
       function renderGoals() {
         $("optGoals").innerHTML = active().map((r) => `<div class="goal-row" data-id="${r.id}">
           <div class="head"><h3>${esc(r.name || "딜러")}</h3><button type="button" data-copy="${r.id}">현재값 복사</button></div>
+          <div class="goal-field atkOnly">
+            <label>목표 공격력${niceInput(r.ga, { key: "ga", label: "목표 공격력" })}</label>
+            <label>증감 (±)${niceInput(deltaText(r.ga, r.atk), { key: "da", label: "공격력 증감", sign: true })}</label>
+            <span class="current" id="optCurA${r.id}"></span>
+          </div>
           <div class="goal-fields">
             <div class="goal-field">
               <label>목표 치명타${niceInput(r.gc, { key: "gc", label: "목표 치명타" })}</label>
@@ -6129,29 +6594,360 @@
           weight: mode === "single" ? 1 : number(r[weightMode], "딜러 " + (i + 1) + " 피해 비중", 0, 1e18),
           alpha: effectiveAlpha(r, a)
         }));
+        if (withAttack()) {
+          raw.forEach((r, i) => {
+            const d = active()[i];
+            r.school = d.school;
+            r.defT = number($("optDefT").value, "공방 보정계수", 0, 10);
+            r.atk = number(d.atk, "딜러 " + (i + 1) + " 공격력", 1, 1e10, true);
+            r.def = number($(d.school === "pd" ? "optPd" : "optMd").value, d.school === "pd" ? "적 물리 방어력" : "적 마법 방어력", 0, 1e10, true);
+          });
+        }
         const norm = normalize(raw, mode === "single" ? 0 : number(otherValues[weightMode], "기타 피해", 0, 1e18));
         return { y, t, a, rows: baseline(norm.rows, y, t), other: norm.other, scope: resultScope(norm.other) };
       }
       function updateGoalDerived(r) {
         const el = $("optGoals").querySelector('[data-id="' + r.id + '"]');
         if (!el) return;
-        for (const [dk, gk, ck] of [["dc", "gc", "c"], ["dd", "gd", "d"]]) {
+        for (const [dk, gk, ck] of [["da", "ga", "atk"], ["dc", "gc", "c"], ["dd", "gd", "d"]]) {
           const de = el.querySelector('[data-key="' + dk + '"]');
-          if (document.activeElement !== de) de.value = deltaText(r[gk], r[ck]);
+          if (de && document.activeElement !== de) de.value = deltaText(r[gk], r[ck]);
         }
       }
       const folds = { single: {}, multi: {} };
       function rememberFolds() {
-        for (const id of ["optEffectInfo", "optGoalInfo", "optRoadInfo"]) {
+        for (const id of ["optEffectInfo", "optGoalInfo", "optRoadInfo", "optRankInfo", "optUnitInfo"]) {
           const el = $(id);
           if (el) folds[el.dataset.mode][id] = el.open;
         }
       }
+
+      const goldSteps = (stock) => (stock ? [2, 4, 12, 20, 50, 100] : [1, 5, 10, 20, 30, 50]);
+      const basisInputId = (b) => (b === "stock" ? "optStock" : "optSlots");
+      function goldControls() {
+        const stock = basis === "stock", unit = stock ? "개" : "칸", value = parseValue($(basisInputId(basis)).value);
+        if (stock) {
+          const info = (withAttack() ? [2, 0, 1] : [0, 1]).map((k) => {
+            const g = [1, 2, 3].find((i) => parseValue($("optGate" + k + i).value) > 0);
+            return ["치명", "치피", "공"][k] + " " + (g ? g + "관" : k === 2 && ["optBlocked2", "optBlocked3"].some((id) => parseValue($(id).value) > 0) ? "길막" : "없음");
+          });
+          $("optGateSummary").textContent = info.join(" · ");
+        }
+        const chips = $("optGoldChips");
+        if (chips.dataset.basis !== basis) {
+          chips.dataset.basis = basis;
+          chips.innerHTML = goldSteps(stock).map((n) => `<button type="button" data-budget="${n}">${n}${unit}</button>`).join("");
+        }
+        setOn("optGoldChips", "budget", String(value));
+        $("optAsideState").textContent = (withAttack() ? ["optAc", "optAd", "optAsidePhys", "optAsideMagic"] : ["optAc", "optAd"])
+          .map((id, k) => $(id).value.trim() ? ["치명 ", "치피 ", "물공 ", "마공 "][k] + $(id).value.trim().replace(/%$/, "") + "%" : "")
+          .filter(Boolean).join(" · ") || "미반영";
+        $("optBoardError").textContent = "";
+        $("optGoldHint").replaceChildren();
+        for (const id of ["optBa", "optBc", "optBd"]) $(id).removeAttribute("aria-invalid");
+        try {
+          const { totals, step } = goldRates();
+          const split = withAttack() && totals[2] !== totals[3];
+          $("optGoldHint").innerHTML = (withAttack() ? [2, 0, 1] : [0, 1]).map((k) => {
+            const cell = (i) => `<span>${split && i >= 2 ? (i === 2 ? "물공 " : "마공 ") : "배율 "}×${(1 + totals[i] / 100).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 5 })}<b class="${["crit", "dmg", "atk", "atk"][i]}-color">1칸 +${pct((i >= 2 ? 6 : step) / (100 + totals[i]), 2)}</b></span>`;
+            return split && k === 2 ? `<div>${cell(2)}${cell(3)}</div>` : cell(k);
+          }).join("");
+        } catch { /* Input errors are shown by render. */ }
+      }
+      function goldRoad(opt, result, rows, y, t) {
+        const { limit, stock } = opt, unit = stock ? "개" : "칸";
+        const list = [...new Set([...goldSteps(stock), limit])].sort((a, b) => a - b);
+        return '<div class="table-scroll"><table class="groad"><thead><tr><th>' + (stock ? "보유" : "투자") + '</th><th colspan="2" class="ratioCell">치명 / 치피</th>' + (stock ? "<th>잔여</th>" : "") + "<th>기대 피해</th></tr></thead><tbody>" + list.map((v) => {
+          const run = v === limit ? result : stock ? null : goldSolve(rows, y, t, { ...opt, limit: v });
+          const pick = run ? run.best : result.byBudget(v);
+          const flat = !pick.cost || (run && run.ties === run.count && run.count > 1);
+          return '<tr class="' + (v === limit ? "active-row" : "") + '"><td><button type="button" class="compact" data-gold-road="' + v + '">' + v + unit + '</button></td><td colspan="2" class="ratioCell">' + (flat ? "—" : '<span class="crit-color">' + pick.c + '칸</span> / <span class="dmg-color">' + pick.d + '칸</span><i aria-hidden="true" class="ratioTrack" style="--share:' + (100 * pick.c) / (pick.c + pick.d) + '%"></i>') + "</td>" + (stock ? "<td>" + (v - pick.cost) + "개</td>" : "") + "<td>" + signed(pick.gain) + "</td></tr>";
+        }).join("") + '</tbody></table></div><p class="hint">첫 열을 누르면 해당 투자량으로 바뀝니다. — 표시는 투자 불가 또는 배분 차이 없음입니다.</p>';
+      }
+      function goldDealers(rows, y, t, best, only) {
+        const gain = (r, v) => expected(v.c, v.d, y, t, r.alpha) / r.base - 1;
+        return rows.map((r, i) => {
+          const a = best.after[i], g = gain(r, a);
+          const sides = only.map((o) => (o.cost ? gain(r, o.after[i]) : null));
+          const better = sides.includes(null) || signed(sides[0]) === signed(sides[1]) ? -1 : Number(sides[1] > sides[0]);
+          return `<section class="goldDealer"><div class="gwho"><b>${esc(r.name || "딜러")} · ${pct(r.share, 1)}</b><span>기여 ${signed(g * r.share)}p</span></div>
+          <div class="gstats"><div class="crit-color">치명 ${signedInt(a.c - r.c)}<small>치확 ${pct(critRate(r.c, y, t).rate, 2)} → ${pct(critRate(a.c, y, t).rate, 2)}</small></div>
+          <div class="dmg-color">치피 ${signedInt(a.d - r.d)}<small>배율 ×${critMultiplier(r.d, y, t).mult.toFixed(3)} → ×${critMultiplier(a.d, y, t).mult.toFixed(3)}</small></div></div>
+          <div class="gcompare">${[...sides, g].map((v, k) => '<div class="' + (k === 2 ? "picked" : better === k ? "prefer" : "") + '">' + ["치명만", "치피만", "추천 배분"][k] + "<b>" + (v === null ? "불가" : signed(v)) + "</b></div>").join("")}</div></section>`;
+        }).join("") + '<p class="hint">밑줄은 한쪽에만 투자할 때 더 유리한 쪽입니다. 추천은 팀 피해 기준입니다.</p>';
+      }
+      function goldRates() {
+        const read = (id, title) => number($(id).value.trim().replace(/%$/, ""), title, 0, 1e5);
+        const readBoard = (id, title) => {
+          try { return read(id, title); }
+          catch (err) {
+            $(id).setAttribute("aria-invalid", "true");
+            $("optBoardError").textContent = err.message;
+            throw err;
+          }
+        };
+        const board = [readBoard("optBc", "보드 치명타"), readBoard("optBd", "보드 치명피해")];
+        if (withAttack()) board.push(readBoard("optBa", "보드 공격력"));
+        const bad = [];
+        board.forEach((value, i) => {
+          const unit = i === 2 ? 6 : 8;
+          if (value % unit !== 0) {
+            const id = ["optBc", "optBd", "optBa"][i];
+            $(id).setAttribute("aria-invalid", "true");
+            bad.push(["치명타", "치명피해", "공격력"][i] + " 보드는 " + unit + "의 배수로 입력하세요.");
+          }
+        });
+        if (bad.length) {
+          $("optBoardError").textContent = bad.join(" ");
+          throw Error("내 보드 현황을 확인하세요. " + bad.join(" "));
+        }
+        const aside = (withAttack() ? ["optAc", "optAd", "optAsidePhys", "optAsideMagic"] : ["optAc", "optAd"])
+          .map((id, i) => ($(id).value.trim() ? read(id, "어사이드 " + ["치명", "치피", "물리 공격력", "마법 공격력"][i]) : null));
+        const totals = aside.map((v, k) => board[Math.min(k, 2)] + (v ?? 0));
+        return { board, aside, totals, step: 8 };
+      }
+      function goldInputs() {
+        const stock = basis === "stock";
+        const { board, aside, totals, step } = goldRates();
+        const limit = stock
+          ? number($("optStock").value, "보유 개수 (0-600)", 0, 600, true)
+          : number($("optSlots").value, "투자 칸 수 (0-500)", 0, 500, true);
+        const available = stock
+          ? (withAttack() ? [0, 1, 2] : [0, 1]).map((i) => [1, 2, 3].map((g) => number($("optGate" + i + g).value.trim() || "0", g + "관 남은 칸", 0, 1e4, true)))
+          : null;
+        if (stock && withAttack()) {
+          available[2].push(
+            number($("optBlocked2").value.trim() || 0, "2관 남은 칸 (길막)", 0, 10000, true),
+            0,
+            number($("optBlocked3").value.trim() || 0, "3관 남은 칸 (길막)", 0, 10000, true)
+          );
+        }
+        return { stock, limit, available, board, aside, totals, step };
+      }
+      function gatePlan(caps, n) {
+        const parts = [];
+        caps.forEach((cap, i) => {
+          const use = Math.min(n, cap);
+          if (use) parts.push((i < 3 ? (i + 1) + "관" : "길막 " + (i + 1) * 2 + "개") + " " + use + "칸");
+          n -= use;
+        });
+        return parts.join(" + ") || "없음";
+      }
+      function triRange(v, cut) {
+        if (!v || !v.cost) return "투자 불가";
+        return cut || Math.abs(v.gain - v.zero) < 1e-8 ? signed(v.gain) : signed(Math.min(v.zero, v.gain)) + " – " + signed(Math.max(v.zero, v.gain));
+      }
+      function triDetail(rows, after, y, t) {
+        return rows.map((r, i) => {
+          const v = after[i], g = (attackRatio(r, v.atk, t) * expected(v.c, v.d, y, t, r.alpha)) / r.base - 1;
+          return '<section class="goldDealer"><div class="gwho"><b>' + esc(r.name) + " · " + (r.school === "pd" ? "물리" : "마법") + "</b><span>" + signed(g) + " · 기여 " + signed(g * r.share) + "p</span></div>" +
+            ["atk", "c", "d"].map((k, j) => '<div class="triRow"><span>' + ["공격력", "치명타", "치명피해"][j] + "</span><b>" + fmt(r[k]) + " → " + fmt(v[k]) + "</b></div>").join("") + "</section>";
+        }).join("");
+      }
+      function nextInvestment(rows, y, t, opt, cut) {
+        const caps = opt.available, share = sum(rows.map((r) => r.share));
+        const delta = rows.map((r) => Array.from({ length: 7 }, (_, n) => [
+          r.c + Math.round((r.c * opt.step * n) / (100 + opt.totals[0])),
+          r.d + Math.round((r.d * opt.step * n) / (100 + opt.totals[1]))
+        ]));
+        const critCap = opt.available.slice(0, 2).map((g) => {
+          const cost = [0];
+          g.forEach((n, i) => { while (n-- > 0 && cost.at(-1) + 2 * i + 2 <= 12) cost.push(cost.at(-1) + 2 * i + 2); });
+          return cost;
+        });
+        const candidates = Array.from({ length: 7 }, () => []);
+        for (let c = 0; c < critCap[0].length; c++) {
+          for (let d = 0; d < critCap[1].length; d++) {
+            const price = critCap[0][c] + critCap[1][d];
+            if (!price || price > 12) continue;
+            const ratio = rows.map((r, i) => expected(delta[i][c][0], delta[i][d][1], y, t, r.alpha) / r.base - 1);
+            for (let n = price / 2; n <= 6; n++) candidates[n].push({ c, d, price, ratio });
+          }
+        }
+        const efficiency = rows.map((r) => attackRatio(r, boardAttack(r, 1, opt.totals), t) - 1);
+        const unit = [2, 0, 1].flatMap((k) => {
+          const gain = k === 2
+            ? sum(rows.map((r, i) => r.share * efficiency[i]))
+            : sum(rows.map((r, i) => r.share * (expected(delta[i][k === 0 ? 1 : 0][0], delta[i][k === 1 ? 1 : 0][1], y, t, r.alpha) / r.base - 1)));
+          return caps[k].flatMap((n, j) => (n ? [{ k, j, n, gain, price: 2 * (j + 1) }] : []));
+        });
+        const first = caps[2].findIndex((n) => n > 0);
+        const blocked = first < 0 || !caps[2].some((n, j) => n && candidates[j + 1].length);
+        const labels = ["치명", "치피", "공격력"];
+        const name = (j) => (j < 3 ? (j + 1) + "관" : (j === 3 ? "2" : "3") + "관 길막");
+        const table = unit.map((v) => "<tr><td>" + labels[v.k] + " " + name(v.j) + "</td><td>" + fmt(v.n) + "</td><td>" + v.price + "개</td><td>" + signed(v.gain / v.price, 5) + "</td></tr>").join("");
+        const details = '<details class="fold" data-mode="' + mode + '" id="optUnitInfo" ' + (folds[mode].optUnitInfo ? "open" : "") + '><summary>황크 1개당 효율 · 관문별</summary><div class="table-scroll"><table><thead><tr><th>다음 한 칸</th><th>남음</th><th>비용</th><th>피해 / 개</th></tr></thead><tbody>' + table + '</tbody></table></div><p class="hint">현재 방어력에서 한 칸의 기대 피해 증가를 비용으로 나눈 값입니다. 길막 비용은 선행 칸을 포함합니다.</p></details>';
+        let a = 0, spent = 0, now = null, zero = null;
+        if (!cut && !blocked) {
+          for (let j = 0; j < caps[2].length && !now; j++) {
+            const budget = 2 * (j + 1), options = candidates[j + 1];
+            for (let n = 0; n < caps[2][j]; n++, a++, spent += budget) {
+              if (!options.length) continue;
+              let ga = 0, ga0 = 0, den = 1 - share;
+              const w0 = [], w = rows.map((r) => {
+                const x = boardAttack(r, a, opt.totals), next = boardAttack(r, a + 1, opt.totals);
+                const v = r.share * attackRatio(r, x, t);
+                ga += r.share * attackRatio(r, next, t) - v;
+                ga0 += (r.share * (next - x)) / r.atk;
+                w0.push((r.share * x) / r.atk);
+                den += v;
+                return v;
+              });
+              let b = 0, b0 = 0, choice;
+              for (const v of options) {
+                let score = 0, z = 0;
+                for (let i = 0; i < rows.length; i++) {
+                  score += w[i] * v.ratio[i];
+                  z += w0[i] * v.ratio[i];
+                }
+                if (score > b) { b = score; choice = v; }
+                if (z > b0) b0 = z;
+              }
+              if (zero === null && b0 > ga0 + 1e-12) zero = opt.board[2] + 6 * a;
+              if (b > ga + 1e-12) {
+                now = { board: opt.board[2] + 6 * a, a, spent, j, choice, budget, ga: ga / den, b: b / den };
+                break;
+              }
+            }
+          }
+        }
+        const text = cut ? "공컷 미달로 예측 보류" : blocked ? "동일 예산 비교 불가" : !now ? "남은 공보드 내 역전 없음" : now.a ? "공 " + fmtDec(now.board) + "%에서 치치 우세" : "현재 치치 우세";
+        const note = cut ? "공격력 증가 시 방어 보정 구간이 바뀔 수 있습니다." : blocked ? "공 한 칸과 그 비용으로 살 수 있는 치명 또는 치피 칸이 필요합니다." : now
+          ? (now.a ? "공 " + now.a + "칸 추가 · 황크 " + fmt(now.spent) + "개 소요. " : "") + name(now.j) + " 공 1칸 " + signed(now.ga, 4) + " / " + [now.choice.c ? "치명 " + now.choice.c + "칸" : "", now.choice.d ? "치피 " + now.choice.d + "칸" : ""].filter(Boolean).join(" + ") + " " + signed(now.b, 4)
+          : "공격력만 차례로 투자해도 다음 공 한 칸보다 치치가 유리해지는 지점이 없습니다.";
+        const sub = zero !== null && zero !== now?.board ? " 방어력 0에서는 공 " + fmtDec(zero) + "%부터 치치 우세." : "";
+        return { text, note: note + sub, details };
+      }
+      function showThree(ctx, conditions, dealerLabel, effectOpen, roadOpen) {
+        const { rows, y, t, scope } = ctx, opt = goldInputs(), { stock, limit, available } = opt;
+        const road = [...new Set([...goldSteps(stock), limit])].sort((a, b) => a - b);
+        const result = triSolve(rows, y, t, opt, road), { best, lo, pure, pair, top, ties } = result;
+        const cut = rows.some((r) => r.share && (r.atk <= (r.def - 787.5) / 2 || defCapMultiplier(r.atk, r.def, r.defT ?? t).mult <= 0.05));
+        const different = lo.zero > best.zero + 1e-12;
+        const turn = nextInvestment(rows, y, t, opt, cut);
+        const unit = stock ? "개" : "칸", names = ["공격력", "치명", "치피"];
+        const alloc = (v) => [v.a, v.c, v.d].map((n, j) => (n ? names[j] + " " + n + "칸" : "")).filter(Boolean).join(" · ") || "투자 없음";
+        const plan = stock ? [best.a, best.c, best.d].map((n, j) => (n ? names[j] + " " + gatePlan(available[[2, 0, 1][j]], n) : "")).filter(Boolean).join(" / ") : "동일 비용 기준 · 관문 제한 없음";
+        const title = stock ? "황크 " + limit + "개 중 " + best.cost + "개 사용 · 잔여 " + (limit - best.cost) + "개" : limit + "칸 · 동일 비용";
+        const none = !best.cost, stagnant = none && !!(pure || pair);
+        let verdict = stagnant ? "증가 없음" : none ? "투자 가능 칸 확인" : cut ? "공컷 주의" : different ? "경합" : ties > 1 ? "동률" : best.a && (best.c || best.d) ? "혼합 배분" : best.a ? "공격력 우세" : "치명·치피 우세";
+        if (!none && !cut && !different && ties === 1 && (!pure?.cost || !pair?.cost)) verdict = "가용 칸 기준";
+        const explain = stagnant ? "투자 가능한 조합의 피해 증가가 0%입니다. 황크 보유를 권장합니다." : none ? (!limit ? "투자량을 입력하세요." : "남은 칸과 관문 비용을 확인하세요.") : cut ? "공컷 미달 또는 피해 하한 구간입니다. 현재 방어력으로만 추천합니다." : different ? "방어력 0에서는 " + alloc(lo) + " 추천 (" + signed(lo.zero) + "). 실제 파티와 버프에 따라 달라집니다." : "두 방어 조건에서 같은 배분이 유리합니다.";
+        const compare = [["공 단독", pure], ["치치 최적", pair]];
+        const after = result.after(best);
+        const ti = (v) => "<td>" + v.a + "</td><td>" + v.c + "</td><td>" + v.d + "</td><td>" + signed(v.gain, 4) + "</td>";
+        const head = '<th class="atkColor">공격</th><th class="crit-color">치명</th><th class="dmg-color">치피</th><th>기대 피해</th>';
+        const bar = (v) => '<div class="split">' + [v.a, v.c, v.d].map((n, j) => '<div class="' + ["atkFill", "crit", "dmg"][j] + '" style="width:' + pct(n / (v.a + v.c + v.d || 1)) + '"></div>').join("") + "</div>";
+        const output = none ? "0.000%" : triRange(best, cut);
+        const optimum = (v) => (v?.cost ? " · " + alloc(v) : "");
+        $("optGrowthResult").innerHTML = `<div class="hero triHero">
+          <div class="triRow"><strong>${verdict}</strong><small>${title}</small></div>
+          <div class="hero-top"><b>${alloc(best)}<small>${scope} · 기대 피해 증가</small></b><div class="gain">${output}</div></div>
+          ${none ? "" : bar(best) + '<div class="gplan">' + plan + "</div>"}
+          ${compare.map(([label, v]) => '<div class="triRow"><span>' + label + optimum(v) + (v?.cost && v.cost < limit ? " (" + v.cost + "개 사용)" : "") + "</span><b>" + triRange(v, cut) + "</b></div>").join("")}
+          <p class="${cut || different ? "warn" : "hint"}">${explain}${ties > 1 ? " 현재 조건 동률 " + fmt(ties) + "개." : ""}</p></div>
+          <div class="turn"><small>치치 투자 재검토 시점 · 현재 방어력</small><b>${turn.text}</b><span>${turn.note}</span><small>예산과 무관하게 공만 올린 뒤 다음 공 1칸 비용으로 비교합니다. 투자 후 다시 계산하세요.</small></div>
+          <p class="hint">${cut ? "현재 방어력 기준입니다." : "같은 배분을 방어력 0과 현재 방어력에서 비교했습니다."} 공격력 비례 성장과 치명 스탯 유지 가정 · 고정 공증 및 방어력 전환 제외${mode === "multi" ? " · 딜러별 버프 차이로 순위가 바뀔 수 있습니다." : ""}</p>
+          <div class="growth-actions"><button type="button" data-apply-growth="1" ${none ? "disabled" : ""}>추천 배분을 목표에 적용</button><button type="button" data-copy-result="1">결과 복사</button></div>
+          ${turn.details}
+          <details class="fold" data-mode="${mode}" id="optEffectInfo" ${effectOpen}><summary>딜러별 투자 효과 · 현재 방어력</summary>${triDetail(rows, after, y, t)}</details>
+          <details class="fold" data-mode="${mode}" id="optRankInfo" ${folds[mode].optRankInfo ? "open" : ""}><summary>상위 조합 · 현재 방어력</summary><div class="table-scroll"><table><thead><tr><th>사용</th>${head}</tr></thead><tbody>${top.map((v) => "<tr><td>" + v.cost + unit + "</td>" + ti(v) + "</tr>").join("")}</tbody></table></div></details>
+          <details class="fold" data-mode="${mode}" id="optRoadInfo" ${roadOpen}><summary>투자량별 추천 배분 · 현재 방어력</summary><div class="table-scroll"><table><thead><tr><th>투자</th>${head}</tr></thead><tbody>${road.map((n) => { const v = result.at(n).best; return '<tr class="' + (n === limit ? "active-row" : "") + '"><td><button type="button" class="compact" data-gold-road="' + n + '">' + n + unit + "</button></td>" + ti(v) + "</tr>"; }).join("")}</tbody></table></div></details>`;
+        lastCopy = [
+          "[황크 투자 효율 비교 · 프로토타입]", conditions, scope,
+          "보드 " + [2, 0, 1].map((i) => opt.board[i] + "%").join(" / "),
+          "어사이드 물공 / 마공 / 치명 / 치피 " + [2, 3, 0, 1].map((i) => (opt.aside[i] === null ? "미반영" : opt.aside[i] + "%")).join(" / "),
+          title, verdict + " · " + alloc(best) + " " + output, plan, turn.text, turn.note,
+          ...compare.map(([k, v]) => k + " " + triRange(v, cut)),
+          explain, "공격력 비례 성장 가정",
+          ...rows.map((r, i) => dealerLabel(r, i) + " " + (r.school === "pd" ? "물리" : "마법") + " 방어 " + fmt(r.def) + " · " + ["atk", "c", "d"].map((k) => fmt(r[k]) + "→" + fmt(after[i][k])).join(" / "))
+        ].join("\n");
+      }
+      function showGold(ctx, conditions, dealerLabel, effectOpen, roadOpen) {
+        const { rows, y, t, scope } = ctx, opt = goldInputs(), { stock, limit, available, board, aside, totals, step } = opt;
+        const result = goldSolve(rows, y, t, { ...opt, road: goldSteps(stock) }), { best, ties, top, count, only } = result;
+        const flat = count > 1 && ties === count;
+        const { c, d, after, gain, cost } = best, n = flat ? 0 : c + d, ratio = n ? (100 * c) / n : 0;
+        const direction = !n ? "" : c === 0 ? "치피 전액" : d === 0 ? "치명 전액" : "치명 " + c + "칸 · 치피 " + d + "칸";
+        const title = stock ? "황크 " + limit + "개 중 " + cost + "개 사용 · 잔여 " + (limit - cost) + "개" : "동일 비용 기준 · " + limit + "칸";
+        const plan = stock && n ? "치명 " + gatePlan(available[0], c) + " / 치피 " + gatePlan(available[1], d) : "";
+        const label = (v) => (v === null ? "미반영" : fmtDec(v) + "%");
+        const desc = !limit ? "투자량을 입력하세요." : flat ? "모든 조합의 기대 피해가 같습니다." : !n ? (count === 1 ? "현재 비용과 남은 칸으로는 투자할 수 없습니다." : "기대 피해가 증가하는 조합이 없습니다.") : ties > 1 ? "동률 " + ties + "개 중 한 가지를 표시합니다." : "";
+        const plus = (k, num) => pct((step * num) / (100 + totals[k]), 2);
+        const warnings = rows.map((r, i) => (cutWarning(after[i].c, after[i].d, y) ? esc(r.name || "딜러") : "")).filter(Boolean);
+        const paths = only.map((a, i) => (i ? "치피" : "치명") + "만 " + (a.cost ? (a.c + a.d) + "칸 " + signed(a.gain) : "투자 불가"));
+        const gateText = stock ? "남은 칸 (1·2·3관) 치명 " + available[0].join("/") + " · 치피 " + available[1].join("/") : "관문 비용·잔여 칸 제한 없음";
+        $("optGrowthResult").innerHTML = `<div class="hero">
+          <div class="hero-top"><b>${direction || "추천 배분 없음"}<small>${title}</small></b><div><small style="display:block;font-size:12px;text-align:right;color:var(--muted)">기대 피해 증가</small><div class="gain">${signed(gain)}</div></div></div>
+          ${n ? `<div class="split"><div class="crit" style="width:${ratio}%"></div><div class="dmg" style="width:${100 - ratio}%"></div></div>
+          <div class="split-labels"><span class="crit-color"><small>치명타 · +${fmtDec(step * c)}%p</small>${c}칸</span><span class="dmg-color"><small>치명피해 · +${fmtDec(step * d)}%p</small>${d}칸</span></div>
+          <div class="gplan">최종 스탯 변화 · 치명 +${plus(0, c)} / 치피 +${plus(1, d)}${plan ? "<br>" + plan : ""}</div>` : ""}
+          ${desc ? '<p class="gplan">' + desc + "</p>" : ""}
+          <div class="compare">${n ? paths.map((v) => "<span>" + v + "</span>").join("") : ""}<small>${scope} · ${fmt(count)}개 조합</small></div></div>
+          ${warnings.length ? '<p class="warn">배분 후 수렴 컷 미달 · ' + warnings.join(", ") + "</p>" : ""}
+          <div class="growth-actions"><button type="button" data-apply-growth="1" ${n ? "" : "disabled"}>추천 배분을 목표에 적용</button><button type="button" data-copy-result="1">결과 복사</button></div>
+          <details class="fold" data-mode="${mode}" id="optEffectInfo" ${effectOpen}><summary>딜러별 투자 효과</summary>${n ? goldDealers(rows, y, t, best, only) : '<p class="hint">추천 조합이 없습니다.</p>'}</details>
+          <details class="fold" data-mode="${mode}" id="optRankInfo" ${folds[mode].optRankInfo ? "open" : ""}><summary>상위 조합 비교 · ${top.length}개</summary><div class="table-scroll"><table><thead><tr><th>치명</th><th>치피</th>${stock ? "<th>사용</th>" : ""}<th>기대 피해</th></tr></thead><tbody>${top.map((v, i) => '<tr class="' + (i ? "" : "active-row") + '"><td>' + v.c + "칸</td><td>" + v.d + "칸</td>" + (stock ? "<td>" + v.cost + "개</td>" : "") + "<td>" + signed(v.gain, 5) + "</td></tr>").join("")}</tbody></table></div></details>
+          <details class="fold" data-mode="${mode}" id="optRoadInfo" ${roadOpen}><summary>투자량별 추천 배분</summary>${goldRoad(opt, result, rows, y, t)}</details>
+          <p class="hint">${stock ? "입력한 칸만 비교합니다. 선행 비용은 제외합니다." : "관문별 비용과 남은 칸 제한은 적용하지 않습니다."} 전투 고정값과 미입력 보너스는 제외한 추정치입니다.</p>`;
+        lastCopy = [
+          "[치명·치피 황크 배분 · 프로토타입]", conditions, scope,
+          "보드 치명 / 치피 " + board.join("% / ") + "% · 어사이드 " + aside.map(label).join(" / "),
+          gateText, title,
+          flat ? "배분 차이 없음" : "치명 " + c + "칸 · 치피 " + d + "칸 / 기대 피해 " + signed(gain),
+          plan, desc,
+          ...rows.map((r, i) => dealerLabel(r, i) + " " + fmt(r.c) + " / " + fmt(r.d) + " → " + fmt((flat ? r : after[i]).c) + " / " + fmt((flat ? r : after[i]).d)),
+          "전투 고정값 제외"
+        ].filter(Boolean).join("\n");
+      }
+
+      const analysisKeys = ["optEffectInfo", "optGoalInfo", "optUnitInfo", "optRoadInfo", "optRankInfo"];
+      const analysisLabels = ["딜러별 효과", "딜러별 변화", "관문별 효율", "투자 로드맵", "상위 조합"];
+      const currentAnalysis = {};
+      function switchAnalysis(id) {
+        currentAnalysis[screen + tab + invest] = id;
+        for (const panel of $("optAnalysisBody").children) {
+          panel.open = panel.id === id;
+          visible(panel.id, panel.open);
+        }
+        for (const btn of $("optAnalysisMenu").children) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.panel === id));
+        }
+      }
+      $("optAnalysisMenu").addEventListener("click", (e) => {
+        if (e.target.dataset.panel) switchAnalysis(e.target.dataset.panel);
+      });
+      function arrangeAnalysis() {
+        const ids = analysisKeys.filter((id) => $(id));
+        if (!ids.length) return;
+        for (const id of ids) $("optAnalysisBody").append($(id));
+        const focus = currentAnalysis[screen + tab + invest];
+        $("optAnalysisMenu").innerHTML = ids.map((id) => `<button type="button" data-panel="${id}">${analysisLabels[analysisKeys.indexOf(id)]}</button>`).join("");
+        switchAnalysis(ids.includes(focus) ? focus : ids[0]);
+        visible("optAnalysisArea", true);
+      }
+      function updatePin() {
+        const right = $("optResultArea"), nav = document.querySelector(".mobile-nav-shell");
+        right.classList.toggle("pin", mode === "multi" && right.offsetHeight + (nav ? nav.offsetHeight : 0) + 28 < innerHeight && $("optInputArea").offsetHeight > right.offsetHeight);
+      }
+      const pinObserver = new ResizeObserver(updatePin);
+      for (const id of ["optInputArea", "optResultArea"]) pinObserver.observe($(id));
+      window.addEventListener("resize", updatePin);
+
       function render() {
         rememberFolds();
+        $("optAnalysisBody").replaceChildren();
+        visible("optAnalysisArea", false);
+        const showBoard = tab === "growth" && invest === "gold";
+        visible("optBoardArea", showBoard);
+        visible("optBoardJump", showBoard);
+        $("view-opt").classList.toggle("withAttack", withAttack());
+        $("optApplyBest").textContent = withAttack() ? "공·치명·치피 추천 적용" : invest === "gold" ? "황크 추천 적용" : "수치 추천 적용";
         const expanded = (id) => (folds[mode][id] ?? (mode === "multi" && id !== "optRoadInfo")) ? "open" : "";
         const effectOpen = expanded("optEffectInfo"), roadOpen = expanded("optRoadInfo"), goalOpen = expanded("optGoalInfo");
-        $("optBattleText").textContent = $("optPresetHint").textContent.includes("직접 수정") ? "저항 수정됨" : ("저항 " + $("optRes").value + " · t " + $("optT").value);
+        $("optBattleText").textContent = $("optPresetHint").textContent.includes("직접 수정")
+          ? "보스 설정 수정됨 · 치명 t " + $("optT").value + (withAttack() ? " · 공방 t " + $("optDefT").value : "")
+          : "저항 " + $("optRes").value + " · 치명 t " + $("optT").value + (withAttack() ? " · 공방 t " + $("optDefT").value : "");
         $("optMiniResult").textContent = "";
         $("optMiniResult").classList.remove("loss");
         if (Number.isFinite(parseValue($("optAlpha").value))) $("optAlphaRange").value = $("optAlpha").value;
@@ -6162,6 +6958,7 @@
         $("optGoalResult").innerHTML = "";
         lastCopy = "";
         lastContext = null;
+        goldControls();
         const v = parseValue($("optRes").value);
         $("optResUnit").textContent = Number.isFinite(v) ? short(v) : "";
         const dv = parseValue($("optDelta").value);
@@ -6174,6 +6971,9 @@
           updateGoalDerived(r);
         }
         try {
+          if (withAttack() && $("view-opt").clientWidth > 500) {
+            $("optBattleText").textContent += " · 물방 " + ($("optPd").value || "미입력") + " · 마방 " + ($("optMd").value || "미입력");
+          }
           const ctx = context(), { y, t, a, rows, other, scope } = ctx;
           lastContext = ctx;
           $("optBuffHint").textContent = buffMode === "off" ? "신비 효과 미적용" : buffMode === "auto" ? "추정 가동률 " + pct(a, 1) + " · " + ($("optSilvia").checked ? "실비아 39초" : "기본 60초") + " 쿨타임" : "직접 설정 " + pct(a, 1) + " · 기본 피해 기준";
@@ -6186,18 +6986,25 @@
           for (const r of rows) {
             if ($("optShare" + r.id)) $("optShare" + r.id).textContent = pct(r.share, 1);
             if ($("optAlphaUsed" + r.id)) $("optAlphaUsed" + r.id).textContent = pct(r.alpha, 1);
+            $("optCurA" + r.id).textContent = "현재 " + display(active().find((d) => d.id === r.id).atk);
             $("optCurC" + r.id).textContent = "현재 " + fmt(r.c) + " (" + short(r.c) + ")";
             $("optCurD" + r.id).textContent = "현재 " + fmt(r.d) + " (" + short(r.d) + ")";
             $("optCurrentWarn" + r.id).textContent = cutWarning(r.c, r.d, y);
           }
           const below = rows.filter((r) => cutWarning(r.c, r.d, y));
           if (below.length) $("optCurrentCutSummary").textContent = "현재 수렴 컷 미달: " + below.map((r) => r.name || "딜러").join(", ");
-          const boss = $("optContent").value === "manual" ? "직접 입력" : $("optContent").selectedOptions[0].textContent + " " + $("optStage").selectedOptions[0].textContent + ($("optPresetHint").textContent.includes("직접 수정") ? " (수정)" : "");
+          const boss = $("optContent").value === "manual"
+            ? "직접 입력"
+            : $("optContent").selectedOptions[0].textContent + " " + $("optStage").selectedOptions[0].textContent +
+              ($("optContent").value === "clash1" ? " · " + $("optEnemy").selectedOptions[0].textContent + ($("optEnemyHint").textContent ? " (" + $("optEnemyHint").textContent + ")" : "") : "") +
+              ($("optPresetHint").textContent.includes("직접 수정") ? " (수정)" : "");
           const buff = buffMode === "off" ? "신비 미적용" : buffMode === "direct" ? "신비 직접 " + pct(a, 4) : $("optDuration").value + "초 · 실비아 " + ($("optSilvia").checked ? "편성" : "미편성") + " · 신비 " + pct(a, 4);
-          const conditions = boss + " | 적 저항 " + fmt(y) + " / t " + t + " | " + buff;
+          const conditions = boss + " | 적 저항 " + fmt(y) + " / 치명 t " + t + (withAttack() ? " / 공방 t " + rows[0].defT : "") + " | " + buff;
           const dealerLabel = (r, i) => (r.name || "딜러") + " (" + pct(r.share, 2) + ", " + (active()[i].type === "basic" ? "평타" : "스킬") + ", α " + pct(r.alpha, 4) + ")";
 
-          if (tab === "growth") {
+          if (tab === "growth" && invest === "gold") {
+            (withAttack() ? showThree : showGold)(ctx, conditions, dealerLabel, effectOpen, roadOpen);
+          } else if (tab === "growth") {
             const delta = number($("optDelta").value, "투자량", 0, 1e8, true);
             setOn("optDeltaPresets", "delta", String(delta));
             const best = cachedOpt(rows, y, t, delta), x = best.x, d = delta - x, after = rows.map((r) => ({ c: r.c + x, d: r.d + d }));
@@ -6213,7 +7020,7 @@
               <details class="fold" data-mode="${mode}" id="optEffectInfo" ${effectOpen}><summary>딜러별 투자 효과${flat ? "" : " · 치확과 치피 변화"}</summary>${investmentTable(rows, y, t, delta, x, flat)}</details>
               <details class="fold" data-mode="${mode}" id="optRoadInfo" ${roadOpen}><summary>투자량별 추천 배분</summary>${roadmap(rows, y, t, delta, best)}<p class="hint">추가 스탯을 누르면 해당 투자량으로 계산합니다. 5,000 초과는 근사 탐색입니다.</p></details>`;
             lastCopy = [
-              "[치명·치피 추천 배분]", conditions, scope,
+              "[치명·치피 추천 배분 · 프로토타입]", conditions, scope,
               "추가 " + fmt(delta) + " / " + (flat ? "특정 배분 없음" : "치명 +" + fmt(x) + " · 치피 +" + fmt(d)) + " / 기대 피해 " + signed(best.gain) + (delta > 5000 ? " (근사 탐색)" : ""),
               "치명 전액 " + signed(strat[0].g) + " / 치피 전액 " + signed(strat[1].g),
               ...rows.map((r, i) => "• " + dealerLabel(r, i) + ": " + fmt(r.c) + " / " + fmt(r.d) + (flat ? "" : " → " + fmt(after[i].c) + " / " + fmt(after[i].d) + " (" + signed(expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1) + " · 기여 " + signed(r.share * (expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1)) + "p)"))
@@ -6223,30 +7030,46 @@
               c: number(r.gc, "딜러 " + (i + 1) + " 목표 치명", 0, 1e10, true),
               d: number(r.gd, "딜러 " + (i + 1) + " 목표 치피", 0, 1e10, true)
             }));
-            const g = relativeGain(rows, y, t, after);
+            const g = withAttack()
+              ? sum(rows.map((r, i) => {
+                  const v = after[i];
+                  v.atk = number(active()[i].ga, "딜러 " + (i + 1) + " 목표 공격력", 1, 1e10, true);
+                  return r.share * ((attackRatio(r, v.atk, t) * expected(v.c, v.d, y, t, r.alpha)) / r.base - 1);
+                }))
+              : relativeGain(rows, y, t, after);
             for (let i = 0; i < rows.length; i++) $("optGoalWarn" + rows[i].id).textContent = cutWarning(after[i].c, after[i].d, y);
             const trend = Math.abs(g) < 1e-12 ? "even" : g > 0 ? "up" : "down";
             const trendLabel = { up: "기대 피해 상승", down: "기대 피해 하락", even: "기대 피해 동일" }[trend];
             const goalGain = trend === "even" ? "0.000%" : Math.abs(g) < 0.000005 ? signed(g, 6) : signed(g);
-            const singleDetail = mode === "single"
-              ? `<div class="compare"><span>치확 <strong>${pct(critRate(rows[0].c, y, t).rate, 2)} → ${pct(critRate(after[0].c, y, t).rate, 2)}</strong></span><span>치피 배율 <strong>×${critMultiplier(rows[0].d, y, t).mult.toFixed(3)} → ×${critMultiplier(after[0].d, y, t).mult.toFixed(3)}</strong></span></div>`
-              : "";
-            $("optGoalResult").innerHTML = `<div class="hero goal-${trend}"><div class="hero-top"><div><small>현재 스탯 대비</small><h2>${trendLabel}</h2><p class="result-scope">${scope}</p></div><div class="gain ${trend === "down" ? "loss" : trend === "even" ? "neutral" : ""}">${goalGain}</div></div>${singleDetail}</div>
-              <details class="fold" data-mode="${mode}" id="optGoalInfo" ${goalOpen}><summary>딜러별 변화</summary>${metricsTable(rows, after, y, t)}</details><div class="copybar"><button type="button" data-copy-result="1">결과 복사</button></div>`;
-            lastCopy = [
-              "[치명·치피 목표 스탯 비교]", conditions, scope, trendLabel + " " + goalGain,
-              ...rows.map((r, i) => "• " + dealerLabel(r, i) + ": " + fmt(r.c) + " / " + fmt(r.d) + " → " + fmt(after[i].c) + " / " + fmt(after[i].d) + " (" + signed(expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1) + " · 기여 " + signed(r.share * (expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1)) + "p)")
-            ].join("\n");
+            $("optGoalResult").innerHTML = `<div class="hero goal-${trend}"><div class="hero-top"><div><small>현재 스탯 대비</small><h2>${trendLabel}</h2><p class="result-scope">${scope}</p></div><div class="gain ${trend === "down" ? "loss" : trend === "even" ? "neutral" : ""}">${goalGain}</div></div></div>
+              <details class="fold" data-mode="${mode}" id="optGoalInfo" ${goalOpen}><summary>딜러별 변화</summary>${withAttack() ? triDetail(rows, after, y, t) : metricsTable(rows, after, y, t)}</details><div class="copybar"><button type="button" data-copy-result="1">결과 복사</button></div>`;
+            if (withAttack()) {
+              lastCopy = [
+                "[공·치명·치피 목표 비교 · 프로토타입]", conditions, scope, trendLabel + " " + goalGain,
+                ...rows.map((r, i) => dealerLabel(r, i) + " · " + ["atk", "c", "d"].map((k) => fmt(r[k]) + "→" + fmt(after[i][k])).join(" / "))
+              ].join("\n");
+            } else {
+              lastCopy = [
+                "[치명·치피 목표 스탯 비교 · 프로토타입]", conditions, scope, trendLabel + " " + goalGain,
+                ...rows.map((r, i) => "• " + dealerLabel(r, i) + ": " + fmt(r.c) + " / " + fmt(r.d) + " → " + fmt(after[i].c) + " / " + fmt(after[i].d) + " (" + signed(expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1) + " · 기여 " + signed(r.share * (expected(after[i].c, after[i].d, y, t, r.alpha) / r.base - 1)) + "p)")
+              ].join("\n");
+            }
           }
           $("optJumpGain").href = tab === "goal" ? "#optGoalResult" : "#optGrowthResult";
           const shownGain = document.querySelector("#view-opt .gain");
-          $("optMiniResult").textContent = shownGain?.textContent || "";
+          if (shownGain) shownGain.parentElement.insertAdjacentHTML("afterend", '<p class="proto-result">※ 참고용 예상 수치입니다.</p>');
+          $("optMiniResult").textContent = shownGain?.textContent.split(" – ").at(-1) || "";
+          if (withAttack() && tab === "growth" && shownGain) $("optMiniResult").textContent = $("optGrowthResult").querySelector("strong")?.textContent || "";
+          arrangeAnalysis();
+          updatePin();
           $("optMiniResult").classList.toggle("loss", !!shownGain?.classList.contains("loss"));
         } catch (e) {
           $("optMiniResult").textContent = "입력 확인";
           $("optJumpGain").href = "#optResultArea";
           $("optError").textContent = e.message;
-          if (/^(적 저항|보정계수|전투 시간|공통 버프)/.test(e.message)) $("optBattle").open = true;
+          if (e.message.includes("관 남은 칸")) $("optGateBox").open = true;
+          if (/^(어사이드|칸당)/.test(e.message)) $("optAsideBox").open = true;
+          if (/^(적 물리|적 마법|공방 보정계수|적 저항|보정계수|전투 시간|공통 버프)/.test(e.message)) $("optBattle").open = true;
           if (!lastContext) {
             $("optOtherShare").textContent = "";
             for (const r of active()) {
@@ -6280,6 +7103,56 @@
         render();
       });
 
+      function setScreen(next) {
+        const target = next === "gold" ? "gold" : "opt";
+        if (target !== screen) {
+          views[screen] = { basis, invest, tab };
+          screen = target;
+          ({ basis, invest, tab } = views[target]);
+        }
+        $("optTabs").querySelector('[data-tab="growth"]').textContent = withAttack() ? "투자 효율" : "추천 배분";
+        setOn("optInvestMode", "invest", invest);
+        setOn("optGoldBasis", "basis", basis);
+        visible("optGoldBox", invest === "gold");
+        visible("optStatBox", invest === "stat");
+        visible("optGateBox", basis === "stock");
+        visible("optSlotBox", basis === "slots");
+        visible("optStockBox", basis === "stock");
+        setTab(tab);
+        render();
+        requestAnimationFrame(updatePin);
+      }
+
+      bindSegment("optInvestMode", "invest", (v) => {
+        invest = v;
+        visible("optGoldBox", v === "gold");
+        visible("optStatBox", v === "stat");
+        $("optApplyBest").textContent = v === "gold" ? "황크 추천 적용" : "수치 추천 적용";
+      });
+      bindSegment("optGoldBasis", "basis", (v) => {
+        basis = v;
+        visible("optGateBox", v === "stock");
+        visible("optSlotBox", v === "slots");
+        visible("optStockBox", v === "stock");
+      });
+      $("optGoldBox").addEventListener("input", render);
+      $("optBoardArea").addEventListener("input", render);
+      function chooseBudget(v) {
+        $(basisInputId(basis)).value = String(v);
+        render();
+      }
+      $("optGoldChips").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-budget]");
+        if (b) chooseBudget(b.dataset.budget);
+      });
+      $("optAnalysisBody").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-gold-road]");
+        if (!b) return;
+        const value = b.dataset.goldRoad;
+        chooseBudget(value);
+        $("optAnalysisBody").querySelector('[data-gold-road="' + value + '"]')?.focus({ preventScroll: true });
+      });
+
       bindSegment("optDealerMode", "mode", (v) => { mode = v; renderDealers(); });
       bindSegment("optWeightMode", "weight", (v) => { weightMode = v; renderDealers(); });
       bindSegment("optBuffMode", "buff", setBuff);
@@ -6293,10 +7166,11 @@
         render();
       });
       $("optContent").addEventListener("change", () => { refreshPreset(true); render(); });
+      $("optEnemy").addEventListener("change", () => { clashChoice = $("optEnemy").value; refreshPreset(); render(); });
       $("optStage").addEventListener("change", () => { refreshPreset(); render(); });
-      for (const id of ["optRes", "optT", "optDuration", "optAlpha", "optDelta"]) {
+      for (const id of ["optDefT", "optPd", "optMd", "optRes", "optT", "optDuration", "optAlpha", "optDelta"]) {
         $(id).addEventListener("input", () => {
-          if ((id === "optRes" || id === "optT") && $("optContent").value !== "manual") {
+          if (["optDefT", "optPd", "optMd", "optRes", "optT"].includes(id) && $("optContent").value !== "manual") {
             $("optPresetHint").textContent = "프리셋에서 직접 수정한 값입니다.";
           }
           render();
@@ -6319,6 +7193,23 @@
         if (!b) return;
         const r = dealers.find((x) => x.id === Number(b.closest(".dealer").dataset.id));
         if (!r) return;
+        if (b.dataset.fold) {
+          const hide = b.closest(".dealer").classList.toggle("is-folded");
+          if (hide) foldedDealers.add(r.id); else foldedDealers.delete(r.id);
+          b.setAttribute("aria-expanded", String(!hide));
+          b.textContent = hide ? "▸" : "▾";
+          return;
+        }
+        if (b.dataset.school) {
+          r.school = b.dataset.school;
+          b.parentElement.querySelectorAll("button").forEach((btn) => {
+            const on = btn === b;
+            btn.classList.toggle("on", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+          render();
+          return;
+        }
         if (b.dataset.type) {
           if (r.type === b.dataset.type) return;
           r.type = b.dataset.type;
@@ -6338,7 +7229,7 @@
       $("optAddDealer").addEventListener("click", () => {
         if (dealers.length >= 5) return;
         const id = nextId++;
-        dealers.push({ id, name: "딜러 " + id, type: "skill", c: "500000", d: "500000", relative: "0", absolute: "0", alpha: "", gc: "500000", gd: "500000", advanced: false });
+        dealers.push({ id, name: "딜러 " + id, type: "skill", atk: "1000000", school: "md", ga: "1000000", c: "500000", d: "500000", relative: "0", absolute: "0", alpha: "", gc: "500000", gd: "500000", advanced: false });
         renderDealers();
         render();
       });
@@ -6350,8 +7241,9 @@
         const k = e.target.dataset.key;
         if (!k) return;
         const el = e.target.closest(".goal-row"), r = dealers.find((x) => x.id === Number(el.dataset.id));
-        if (k === "dc" || k === "dd") {
-          const gk = k === "dc" ? "gc" : "gd", ck = k === "dc" ? "c" : "d";
+        if (k === "da" || k === "dc" || k === "dd") {
+          const gk = k === "da" ? "ga" : k === "dc" ? "gc" : "gd";
+          const ck = k === "da" ? "atk" : k === "dc" ? "c" : "d";
           const d = parseValue(e.target.value), base = parseValue(r[ck]), target = base + d;
           r[gk] = Number.isInteger(target) && target >= 0 && target <= 1e10 ? String(target) : "";
           el.querySelector('[data-key="' + gk + '"]').value = display(r[gk]);
@@ -6364,33 +7256,56 @@
         const b = e.target.closest("[data-copy]");
         if (!b) return;
         const r = dealers.find((x) => x.id === Number(b.dataset.copy));
+        if (withAttack()) r.ga = r.atk;
         r.gc = r.c;
         r.gd = r.d;
         renderGoals();
         render();
       });
       $("optCopyAll").addEventListener("click", () => {
-        for (const r of active()) { r.gc = r.c; r.gd = r.d; }
+        for (const r of active()) {
+          if (withAttack()) r.ga = r.atk;
+          r.gc = r.c;
+          r.gd = r.d;
+        }
         renderGoals();
         render();
       });
       function applyBest() {
         try {
           const { rows, y, t } = context();
-          const delta = number($("optDelta").value, "투자량", 0, 1e8, true);
-          const b = cachedOpt(rows, y, t, delta);
-          if (allocationFlat(rows, y, t, delta, b)) throw Error("특정 배분을 권장할 수 없는 조건입니다. 목표값은 직접 입력하십시오.");
-          if (rows.some((r) => r.c + b.x > 1e10 || r.d + delta - b.x > 1e10)) throw Error("추천 목표 스탯이 입력 범위를 초과합니다.");
-          for (const rr of rows) {
-            const r = dealers.find((x) => x.id === rr.id);
-            r.gc = String(rr.c + b.x);
-            r.gd = String(rr.d + delta - b.x);
+          let after;
+          if (withAttack()) {
+            const result = triSolve(rows, y, t, goldInputs());
+            if (!result.best.cost) throw Error("적용할 황크 추천이 없습니다.");
+            after = result.after(result.best);
+          } else if (invest === "gold") {
+            const { best, ties, count } = goldSolve(rows, y, t, goldInputs());
+            if (!best.cost || ties === count) throw Error("적용할 황크 추천이 없습니다.");
+            after = best.after;
+          } else {
+            const delta = number($("optDelta").value, "투자량", 0, 1e8, true);
+            const b = cachedOpt(rows, y, t, delta);
+            if (allocationFlat(rows, y, t, delta, b)) throw Error("특정 배분을 권장할 수 없는 조건입니다. 목표값은 직접 입력하십시오.");
+            after = rows.map((r) => ({ c: r.c + b.x, d: r.d + delta - b.x }));
           }
+          if (after.some((r) => r.atk > 1e10 || r.c > 1e10 || r.d > 1e10)) throw Error("추천 목표 스탯이 입력 범위를 초과합니다.");
+          active().forEach((r, i) => {
+            if (withAttack()) r.ga = String(Math.round(after[i].atk));
+            r.gc = String(after[i].c);
+            r.gd = String(after[i].d);
+          });
           renderGoals();
           setTab("goal");
           render();
         } catch (e) {
+          if (tab !== "growth") {
+            setTab("growth");
+            render();
+          }
           $("optError").textContent = e.message;
+          const badInput = $("optBoardArea")?.querySelector('input[aria-invalid="true"]');
+          if (badInput && !badInput.closest(".hide")) badInput.focus();
         }
       }
       $("optApplyBest").addEventListener("click", applyBest);
@@ -6417,7 +7332,8 @@
           window.prompt("아래 결과를 복사하십시오.", text);
         }
       }
-      $("optGrowthResult").addEventListener("click", (e) => {
+      $("view-opt").addEventListener("click", (e) => {
+        if (!e.target.closest("#optGrowthResult, #optAnalysisBody")) return;
         const b = e.target.closest("button");
         if (!b) return;
         if (b.dataset.applyGrowth) {
@@ -6429,7 +7345,7 @@
           const selected = b.dataset.roadDelta;
           $("optDelta").value = fmt(Number(selected));
           render();
-          $("optGrowthResult").querySelector('[data-road-delta="' + selected + '"]')?.focus({ preventScroll: true });
+          $("optAnalysisBody").querySelector('[data-road-delta="' + selected + '"]')?.focus({ preventScroll: true });
         }
       });
       $("optGoalResult").addEventListener("click", (e) => {
@@ -6459,13 +7375,17 @@
         new ResizeObserver(() => $("view-opt").style.setProperty("--opt-nav-height", navShell.offsetHeight + "px")).observe(navShell);
       }
 
+      setOn("optGoldBasis", "basis", basis);
+      visible("optGateBox", basis === "stock");
+      visible("optStockBox", basis === "stock");
+      visible("optSlotBox", basis === "slots");
       setOn("optDealerMode", "mode", mode);
       setOn("optWeightMode", "weight", weightMode);
       $("optContent").value = "frontier";
       refreshPreset(true);
       renderDealers();
       setOn("optBuffMode", "buff", buffMode);
-      return render;
+      return { render, setScreen };
     }
 
     // ===== TAB 4: 엘리아스 프론티어 보스 자료 정리 =====
@@ -7617,7 +8537,8 @@
         invasion: { group: "boss",     cat: "보스 · 전투", title: "침략",                desc: "난이도와 스테이지별 몬스터 배치, 방어력과 치명 저항을 확인합니다." },
         sim:      { group: "analysis", cat: "스탯 분석",   title: "치피 · 공방 시뮬레이터", desc: "공격·방어 스탯 대비 치명 배율 및 공방 딜 계수 곡선을 확인합니다." },
         skills:   { group: "analysis", cat: "스탯 분석", title: "사도 스킬 도감", desc: "140명 사도의 저학년·고학년 스킬 Lv.1~13 레벨별 효과를 비교합니다." },
-        opt:      { group: "analysis", cat: "스탯 분석",   title: "치명 · 치피 최적 배분", desc: "추가 스탯 배분 방향과 목표 스탯 변화에 따른 치명 기대 피해 증감을 1명·파티 기준으로 비교합니다." },
+        opt:      { group: "analysis", cat: "스탯 분석",   title: "치명·치피 최적 배분", proto: true, desc: "황크·추가 스탯 배분 방향과 목표 스탯 변화에 따른 치명 기대 피해 증감을 1명·파티 기준으로 비교합니다." },
+        gold:     { group: "analysis", cat: "스탯 분석",   title: "황크 투자 효율 비교", proto: true, desc: "보유 황크로 공격력·치명·치피 투자 효율과 치치 투자 재검토 시점을 1명·파티 기준으로 비교합니다." },
       };
 
       const lastViewByGroup = { gacha: "pickup", boss: "deepsea", analysis: "sim" };
@@ -7631,7 +8552,7 @@
         // Context bar
         document.getElementById("ctxCategory").textContent = meta.cat;
         document.getElementById("ctxTitle").textContent = meta.title;
-        document.getElementById("ctxPrototype").hidden = true;
+        document.getElementById("ctxPrototype").hidden = !meta.proto;
         document.getElementById("ctxDesc").textContent = meta.desc;
 
         // Mobile tabs
@@ -7659,8 +8580,9 @@
         });
 
         // Views
+        const domViewId = viewId === "gold" ? "opt" : viewId;
         document.querySelectorAll(".tab-view").forEach((v) => {
-          v.classList.toggle("active", v.id === "view-" + viewId);
+          v.classList.toggle("active", v.id === "view-" + domViewId);
         });
 
         // Footers
@@ -7670,8 +8592,11 @@
         if (fp) fp.hidden = viewId !== "pickup";
         if (fc) fc.hidden = viewId !== "clone";
         if (fb) fb.hidden = viewId === "skills" || viewId === "pickup" || viewId === "clone";
-        document.getElementById("footerAllocation").hidden = viewId !== "opt";
+        document.getElementById("footerAllocation").hidden = viewId !== "opt" && viewId !== "gold";
 
+        if ((viewId === "opt" || viewId === "gold") && typeof window.__setOptScreen === "function") {
+          window.__setOptScreen(viewId);
+        }
         if (viewId === "sim" && typeof window.__updateSim === "function") {
           requestAnimationFrame(() => window.__updateSim());
         }
