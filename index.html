@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=8877ae1c8812084e1af81371b0da81ddbda24314423edd6e9db8286b9866cd09 -->
+<!-- build_calc.py | edit src/ | sha256=6b9e125c981a277b2ada10c20d07315cf2805c55c6ff1da29d7f7b477c4fa6e6 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -896,6 +896,28 @@
       #optBoardArea { margin-top: 16px; scroll-margin-top: calc(var(--opt-nav-height, 0px) + 58px); }
       #optBoardArea h2 { margin-bottom: 14px; }
       #optBoardArea input[aria-invalid="true"] { border-color: #e87474; }
+      .boardField { font-size: 13px; font-weight: 650; display: grid; gap: 6px; min-width: 0; }
+      .boardField > label { display: block; margin: 0; font-size: inherit; font-weight: inherit; }
+      .boardStep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+      .boardStep button {
+        padding: 4px 0; min-width: 0; min-height: 30px; border-radius: 7px;
+        font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+        border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+        cursor: pointer; transition: background .12s, border-color .12s, color .12s;
+      }
+      .boardStep button:hover { background: var(--accent-bg); border-color: var(--accent-border); color: var(--blue); }
+      .boardStep button:active { transform: translateY(1px); }
+      .boardStep button.plus { background: var(--accent-bg); border-color: var(--accent-border); color: var(--blue); }
+      .boardField.is-atk .boardStep button.plus {
+        color: var(--opt-atk);
+        background: color-mix(in srgb, var(--opt-atk) 14%, transparent);
+        border-color: color-mix(in srgb, var(--opt-atk) 36%, transparent);
+      }
+      .boardField.is-dmg .boardStep button.plus {
+        color: var(--purple);
+        background: color-mix(in srgb, var(--purple) 14%, transparent);
+        border-color: color-mix(in srgb, var(--purple) 36%, transparent);
+      }
       #optAnalysisArea { margin-top: 16px; container: result / inline-size; }
       #optAnalysisArea > summary { font-size: 16px; font-weight: 700; color: var(--text); }
       #optAnalysisMenu { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 4px; margin-top: 14px; }
@@ -2803,9 +2825,30 @@
           <section class="card" id="optBoardArea">
             <h2>내 보드 현황</h2>
             <div class="gpair triple">
-              <label class="atkOnly"><span class="atkColor">보드 공격력</span><span class="gnum"><input id="optBa" inputmode="decimal" value="774">%</span></label>
-              <label><span class="crit-color">보드 치명타</span><span class="gnum"><input id="optBc" inputmode="decimal" value="328">%</span></label>
-              <label><span class="dmg-color">보드 치명피해</span><span class="gnum"><input id="optBd" inputmode="decimal" value="328">%</span></label>
+              <div class="boardField is-atk atkOnly">
+                <label for="optBa" class="atkColor">보드 공격력</label>
+                <span class="gnum"><input id="optBa" data-step="6" inputmode="decimal" value="774">%</span>
+                <div class="boardStep">
+                  <button type="button" data-board-step="optBa" data-delta="-6" aria-label="보드 공격력 6% 감소">-6</button>
+                  <button type="button" class="plus" data-board-step="optBa" data-delta="6" aria-label="보드 공격력 6% 증가">+6</button>
+                </div>
+              </div>
+              <div class="boardField">
+                <label for="optBc" class="crit-color">보드 치명타</label>
+                <span class="gnum"><input id="optBc" data-step="8" inputmode="decimal" value="328">%</span>
+                <div class="boardStep">
+                  <button type="button" data-board-step="optBc" data-delta="-8" aria-label="보드 치명타 8% 감소">-8</button>
+                  <button type="button" class="plus" data-board-step="optBc" data-delta="8" aria-label="보드 치명타 8% 증가">+8</button>
+                </div>
+              </div>
+              <div class="boardField is-dmg">
+                <label for="optBd" class="dmg-color">보드 치명피해</label>
+                <span class="gnum"><input id="optBd" data-step="8" inputmode="decimal" value="328">%</span>
+                <div class="boardStep">
+                  <button type="button" data-board-step="optBd" data-delta="-8" aria-label="보드 치명피해 8% 감소">-8</button>
+                  <button type="button" class="plus" data-board-step="optBd" data-delta="8" aria-label="보드 치명피해 8% 증가">+8</button>
+                </div>
+              </div>
             </div>
             <div id="optBoardError" class="error" aria-live="polite"></div>
             <div id="optGoldHint"></div>
@@ -7145,6 +7188,27 @@
       });
       $("optGoldBox").addEventListener("input", render);
       $("optBoardArea").addEventListener("input", render);
+      function stepBoardInput(id, delta) {
+        const el = $(id);
+        if (!el) return;
+        const raw = String(el.value || "").replace(/,/g, "").trim();
+        const cur = raw === "" ? 0 : Number(raw);
+        if (!Number.isFinite(cur)) return;
+        const next = Math.max(0, Math.round((cur + delta) * 1000) / 1000);
+        el.value = String(next);
+        render();
+      }
+      $("optBoardArea").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-board-step]");
+        if (!b) return;
+        stepBoardInput(b.dataset.boardStep, Number(b.dataset.delta));
+      });
+      $("optBoardArea").addEventListener("keydown", (e) => {
+        const step = Number(e.target?.dataset?.step);
+        if (!step || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+        e.preventDefault();
+        stepBoardInput(e.target.id, e.key === "ArrowUp" ? step : -step);
+      });
       function chooseBudget(v) {
         $(basisInputId(basis)).value = String(v);
         render();
