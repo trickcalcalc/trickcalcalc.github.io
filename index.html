@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=a8cf12f20ae9b09a91a5209a13a9c7824c93bf59a603278aab39c7781aaa300e -->
+<!-- build_calc.py | edit src/ | sha256=97667c025ffe326a242c44112d2e56a6e47a09cdce2f8e8747fa537a2da28bec -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -2805,7 +2805,7 @@
             </div>
             <p id="optCurrentCutSummary" class="warn warn-summary" role="status"></p>
             <div id="optDealers"></div>
-            <button type="button" id="optAddDealer" class="btn-full">+ 딜러 추가 (최대 5명)</button>
+            <button type="button" id="optAddDealer" class="btn-full">+ 딜러 추가 (최대 9명)</button>
             <details class="section" id="optOtherArea">
               <summary class="muted" style="cursor:pointer">기타 피해 (선택) <span id="optOtherShare" class="chip"></span></summary>
               <label id="optOtherLabel" class="spaced">기타 실측 피해 (억)<input id="optOther" class="formatted" type="text" inputmode="decimal" value="0"></label>
@@ -6543,7 +6543,7 @@
           }
           ({ basis, invest, tab } = views[screen]);
         }
-        if (Array.isArray(saved.dealers) && saved.dealers.length >= 2 && saved.dealers.length <= 5) {
+        if (Array.isArray(saved.dealers) && saved.dealers.length >= 2 && saved.dealers.length <= 9) {
           const clean = saved.dealers.map((d, idx) => ({
             id: Number.isInteger(d?.id) && d.id > 0 ? d.id : idx + 1,
             name: typeof d?.name === "string" ? d.name.slice(0, 30) : "딜러 " + (idx + 1),
@@ -6668,7 +6668,7 @@
         $("optStatsTitle").textContent = mode === "multi" ? "파티 딜러 스탯" : "전투 준비 스탯";
         visible("optWeightArea", mode === "multi");
         visible("optOtherArea", mode === "multi");
-        visible("optAddDealer", mode === "multi" && dealers.length < 5);
+        visible("optAddDealer", mode === "multi" && dealers.length < 9);
         $("optWeightHint").textContent = weightMode === "relative"
           ? "현재 실측 피해 비율을 입력하면 자동 정규화합니다. 모드별 입력은 따로 보존됩니다."
           : "실측 피해를 억 단위로 입력합니다. 예: 500억 → 500. 모드별 입력은 따로 보존됩니다.";
@@ -7441,7 +7441,7 @@
         }
       });
       $("optAddDealer").addEventListener("click", () => {
-        if (dealers.length >= 5) return;
+        if (dealers.length >= 9) return;
         const id = nextId++;
         dealers.push({ id, name: "딜러 " + id, type: "skill", atk: "1000000", school: "md", ga: "1000000", c: "500000", d: "500000", relative: "0", absolute: "0", alpha: "", gc: "500000", gd: "500000", advanced: false });
         renderDealers();
