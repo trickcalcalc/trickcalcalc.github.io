@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=6b9e125c981a277b2ada10c20d07315cf2805c55c6ff1da29d7f7b477c4fa6e6 -->
+<!-- build_calc.py | edit src/ | sha256=a8cf12f20ae9b09a91a5209a13a9c7824c93bf59a603278aab39c7781aaa300e -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -2823,7 +2823,10 @@
           </section>
 
           <section class="card" id="optBoardArea">
-            <h2>내 보드 현황</h2>
+            <div class="head">
+              <h2>내 보드 현황</h2>
+              <button type="button" class="compact" id="optResetSaved" title="저장된 보드·사도 입력값을 기본값으로 되돌립니다">초기화</button>
+            </div>
             <div class="gpair triple">
               <div class="boardField is-atk atkOnly">
                 <label for="optBa" class="atkColor">보드 공격력</label>
@@ -2852,7 +2855,7 @@
             </div>
             <div id="optBoardError" class="error" aria-live="polite"></div>
             <div id="optGoldHint"></div>
-            <p class="hint">만개 포함 · 기본 100% 제외<span class="atkOnly"> · 물마 통합 +6%p</span></p>
+            <p class="hint">만개 포함 · 기본 100% 제외<span class="atkOnly"> · 물마 통합 +6%p</span> · 브라우저 자동 저장</p>
             <details id="optAsideBox" class="gfold">
               <summary>어사이드 <span id="optAsideState">미반영</span></summary>
               <p class="hint atkOnly">공보드는 물리·마법 공통입니다. 어사이드는 딜러의 공격 유형에 맞춰 각각 적용합니다.</p>
@@ -6447,6 +6450,143 @@
         { id: 2, name: "딜러 2", type: "basic", atk: "1000000", school: "pd", ga: "1000000", c: "500000", d: "500000", relative: "40", absolute: "400", alpha: "", gc: "500000", gd: "500000", advanced: false }
       ];
       const foldedDealers = new Set();
+      const OPT_STORAGE_KEY = "trickcal_opt_state_v1";
+      const OPT_SAVE_INPUT_IDS = [
+        "optBa", "optBc", "optBd",
+        "optAsidePhys", "optAsideMagic", "optAc", "optAd",
+        "optGate21", "optGate22", "optGate23",
+        "optGate01", "optGate02", "optGate03",
+        "optGate11", "optGate12", "optGate13",
+        "optBlocked2", "optBlocked3",
+        "optDuration", "optAlpha", "optSlots", "optStock", "optDelta"
+      ];
+      let storageReady = false;
+
+      function saveState() {
+        if (!storageReady) return;
+        try {
+          const inputs = {};
+          for (const id of OPT_SAVE_INPUT_IDS) {
+            const el = $(id);
+            if (el) inputs[id] = el.value;
+          }
+          const contentVal = $("optContent").value;
+          const bossEdited = contentVal === "manual" || $("optPresetHint").textContent.includes("직접 수정");
+          const payload = {
+            v: 1,
+            inputs,
+            silvia: $("optSilvia").checked,
+            content: contentVal,
+            stageMem,
+            clashChoice,
+            customBoss: bossEdited ? {
+              edited: true,
+              res: $("optRes").value,
+              t: $("optT").value,
+              defT: $("optDefT").value,
+              pd: $("optPd").value,
+              md: $("optMd").value
+            } : null,
+            mode,
+            weightMode,
+            buffMode,
+            otherValues,
+            dealers,
+            nextId,
+            foldedDealers: [...foldedDealers],
+            views: {
+              gold: screen === "gold" ? { basis, invest, tab } : { ...views.gold },
+              opt: screen === "opt" ? { basis, invest, tab } : { ...views.opt }
+            }
+          };
+          localStorage.setItem(OPT_STORAGE_KEY, JSON.stringify(payload));
+        } catch {}
+      }
+
+      function restoreState() {
+        let saved;
+        try {
+          const raw = localStorage.getItem(OPT_STORAGE_KEY);
+          if (!raw) return false;
+          saved = JSON.parse(raw);
+        } catch {
+          return false;
+        }
+        if (!saved || typeof saved !== "object") return false;
+        if (saved.inputs && typeof saved.inputs === "object") {
+          for (const id of OPT_SAVE_INPUT_IDS) {
+            if (typeof saved.inputs[id] === "string" && $(id)) $(id).value = saved.inputs[id];
+          }
+        }
+        if (typeof saved.silvia === "boolean") $("optSilvia").checked = saved.silvia;
+        if (saved.mode === "single" || saved.mode === "multi") mode = saved.mode;
+        if (saved.weightMode === "absolute" || saved.weightMode === "relative") weightMode = saved.weightMode;
+        if (saved.buffMode === "off" || saved.buffMode === "auto" || saved.buffMode === "direct") buffMode = saved.buffMode;
+        if (saved.otherValues && typeof saved.otherValues === "object") {
+          if (typeof saved.otherValues.relative === "string") otherValues.relative = saved.otherValues.relative;
+          if (typeof saved.otherValues.absolute === "string") otherValues.absolute = saved.otherValues.absolute;
+        }
+        if (saved.stageMem && typeof saved.stageMem === "object") {
+          for (const k of Object.keys(OPT_PRESETS)) {
+            const v = Number(saved.stageMem[k]);
+            if (OPT_PRESETS[k].rows.some((r) => r.stage === v)) stageMem[k] = v;
+          }
+        }
+        if (typeof saved.clashChoice === "string") clashChoice = saved.clashChoice;
+        if (saved.views && typeof saved.views === "object") {
+          for (const k of ["gold", "opt"]) {
+            const sv = saved.views[k];
+            if (!sv || typeof sv !== "object") continue;
+            if (sv.basis === "slots" || sv.basis === "stock") views[k].basis = sv.basis;
+            if (sv.invest === "gold" || sv.invest === "stat") views[k].invest = sv.invest;
+            if (sv.tab === "growth" || sv.tab === "goal") views[k].tab = sv.tab;
+          }
+          ({ basis, invest, tab } = views[screen]);
+        }
+        if (Array.isArray(saved.dealers) && saved.dealers.length >= 2 && saved.dealers.length <= 5) {
+          const clean = saved.dealers.map((d, idx) => ({
+            id: Number.isInteger(d?.id) && d.id > 0 ? d.id : idx + 1,
+            name: typeof d?.name === "string" ? d.name.slice(0, 30) : "딜러 " + (idx + 1),
+            type: d?.type === "basic" ? "basic" : "skill",
+            atk: typeof d?.atk === "string" ? d.atk : "1000000",
+            school: d?.school === "pd" ? "pd" : "md",
+            ga: typeof d?.ga === "string" ? d.ga : (typeof d?.atk === "string" ? d.atk : "1000000"),
+            c: typeof d?.c === "string" ? d.c : "500000",
+            d: typeof d?.d === "string" ? d.d : "500000",
+            relative: typeof d?.relative === "string" ? d.relative : "0",
+            absolute: typeof d?.absolute === "string" ? d.absolute : "0",
+            alpha: typeof d?.alpha === "string" ? d.alpha : "",
+            gc: typeof d?.gc === "string" ? d.gc : "500000",
+            gd: typeof d?.gd === "string" ? d.gd : "500000",
+            advanced: !!d?.advanced
+          }));
+          dealers = clean;
+          const maxId = Math.max(...dealers.map((d) => d.id), 2);
+          nextId = Number.isInteger(saved.nextId) && saved.nextId > maxId ? saved.nextId : maxId + 1;
+        }
+        foldedDealers.clear();
+        if (Array.isArray(saved.foldedDealers)) {
+          const validIds = new Set(dealers.map((d) => d.id));
+          for (const id of saved.foldedDealers) {
+            if (validIds.has(id)) foldedDealers.add(id);
+          }
+        }
+        if (saved.content === "manual" || (typeof saved.content === "string" && saved.content in OPT_PRESETS)) {
+          $("optContent").value = saved.content;
+        }
+        refreshPreset(true);
+        if (saved.customBoss && saved.customBoss.edited) {
+          if (typeof saved.customBoss.res === "string") $("optRes").value = saved.customBoss.res;
+          if (typeof saved.customBoss.t === "string") $("optT").value = saved.customBoss.t;
+          if (typeof saved.customBoss.defT === "string") $("optDefT").value = saved.customBoss.defT;
+          if (typeof saved.customBoss.pd === "string") $("optPd").value = saved.customBoss.pd;
+          if (typeof saved.customBoss.md === "string") $("optMd").value = saved.customBoss.md;
+          if ($("optContent").value !== "manual") {
+            $("optPresetHint").textContent = "프리셋에서 직접 수정한 값입니다.";
+          }
+        }
+        return true;
+      }
 
       const active = () => (mode === "single" ? dealers.slice(0, 1) : dealers);
       const visible = (id, show) => $(id).classList.toggle("hide", !show);
@@ -6986,6 +7126,7 @@
       window.addEventListener("resize", updatePin);
 
       function render() {
+        saveState();
         rememberFolds();
         $("optAnalysisBody").replaceChildren();
         visible("optAnalysisArea", false);
@@ -7270,6 +7411,7 @@
           if (hide) foldedDealers.add(r.id); else foldedDealers.delete(r.id);
           b.setAttribute("aria-expanded", String(!hide));
           b.textContent = hide ? "▸" : "▾";
+          saveState();
           return;
         }
         if (b.dataset.school) {
@@ -7447,16 +7589,26 @@
         new ResizeObserver(() => $("view-opt").style.setProperty("--opt-nav-height", navShell.offsetHeight + "px")).observe(navShell);
       }
 
+      $("optResetSaved")?.addEventListener("click", () => {
+        if (!confirm("브라우저에 자동 저장된 보드·사도 입력값을 초기 기본값으로 되돌릴까요?")) return;
+        try { localStorage.removeItem(OPT_STORAGE_KEY); } catch {}
+        location.reload();
+      });
+
+      $("optContent").value = "frontier";
+      if (!restoreState()) refreshPreset(true);
+      setOn("optInvestMode", "invest", invest);
       setOn("optGoldBasis", "basis", basis);
+      visible("optGoldBox", invest === "gold");
+      visible("optStatBox", invest === "stat");
       visible("optGateBox", basis === "stock");
       visible("optStockBox", basis === "stock");
       visible("optSlotBox", basis === "slots");
       setOn("optDealerMode", "mode", mode);
       setOn("optWeightMode", "weight", weightMode);
-      $("optContent").value = "frontier";
-      refreshPreset(true);
-      renderDealers();
-      setOn("optBuffMode", "buff", buffMode);
+      setTab(tab);
+      setBuff(buffMode);
+      storageReady = true;
       return { render, setScreen };
     }
 
