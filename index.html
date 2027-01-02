@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=8b56dde79134a23c18e6f42dea6dbe6975a72a0d04d805284cc0883b8dc5bc44 -->
+<!-- build_calc.py | edit src/ | sha256=b858a807903776f5e969026425d0813b9b8160e4447e08143afe8529e1c317b1 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -806,8 +806,13 @@
       .gfold[open] summary::before { content: "▾"; }
       .gfold summary span { margin-left: auto; color: var(--blue); font-size: 12px; overflow-wrap: anywhere; }
       .gfold a { color: var(--blue); text-decoration: underline; }
-      .gates { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); text-align: center; align-items: center; gap: 6px; font-size: 12px; margin: 12px 0; }
-      .gates input { text-align: center !important; }
+      .gates { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); text-align: center; align-items: center; gap: 8px 6px; font-size: 12px; margin: 12px 0; }
+      .gates input { text-align: center !important; padding: 6px 4px !important; }
+      .gate-cell { display: grid; gap: 4px; min-width: 0; }
+      .gate-step { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+      .gate-step button { padding: 3px 0; min-height: 26px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); cursor: pointer; }
+      .gate-step button.plus { color: var(--blue); border-color: var(--accent-border); background: var(--accent-bg); }
+      .gate-step button:hover { filter: brightness(1.06); }
       .gplan { font-size: 13px; line-height: 1.65; margin-top: 8px; }
       .gline .kind { display: flex; width: auto; }
       .gline .kind button { font-size: 13px; white-space: nowrap; padding: 7px 11px; min-height: 34px; }
@@ -2887,15 +2892,24 @@
               <p class="hint">칠할 수 있는 일반·만개 칸을 합쳐 입력하세요. 선행 비용이 없는 칸만 입력하세요. 빈칸은 0칸입니다.</p>
               <div class="gates">
                 <span>남은 칸</span><b>1관 · 2개</b><b>2관 · 4개</b><b>3관 · 6개</b>
-                <b class="atkColor atkOnly">공격력</b><input class="atkOnly" id="optGate21" aria-label="공격력 1관 남은 칸" inputmode="numeric" placeholder="0" value="0"><input class="atkOnly" id="optGate22" aria-label="공격력 2관 남은 칸" inputmode="numeric" placeholder="0" value="94"><input class="atkOnly" id="optGate23" aria-label="공격력 3관 남은 칸" inputmode="numeric" placeholder="0" value="182">
-                <b class="crit-color">치명타</b><input id="optGate01" aria-label="치명타 1관 남은 칸" inputmode="numeric" placeholder="0" value="18"><input id="optGate02" aria-label="치명타 2관 남은 칸" inputmode="numeric" placeholder="0" value="110"><input id="optGate03" aria-label="치명타 3관 남은 칸" inputmode="numeric" placeholder="0" value="146">
-                <b class="dmg-color">치피</b><input id="optGate11" aria-label="치피 1관 남은 칸" inputmode="numeric" placeholder="0" value="16"><input id="optGate12" aria-label="치피 2관 남은 칸" inputmode="numeric" placeholder="0" value="110"><input id="optGate13" aria-label="치피 3관 남은 칸" inputmode="numeric" placeholder="0" value="147">
+                <b class="atkColor atkOnly">공격력</b>
+                <div class="gate-cell atkOnly"><input id="optGate21" data-step="1" aria-label="공격력 1관 남은 칸" inputmode="numeric" placeholder="0" value="0"><div class="gate-step"><button type="button" data-board-step="optGate21" data-delta="-1" aria-label="공격력 1관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate21" data-delta="1" aria-label="공격력 1관 1칸 증가">+1</button></div></div>
+                <div class="gate-cell atkOnly"><input id="optGate22" data-step="1" aria-label="공격력 2관 남은 칸" inputmode="numeric" placeholder="0" value="94"><div class="gate-step"><button type="button" data-board-step="optGate22" data-delta="-1" aria-label="공격력 2관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate22" data-delta="1" aria-label="공격력 2관 1칸 증가">+1</button></div></div>
+                <div class="gate-cell atkOnly"><input id="optGate23" data-step="1" aria-label="공격력 3관 남은 칸" inputmode="numeric" placeholder="0" value="182"><div class="gate-step"><button type="button" data-board-step="optGate23" data-delta="-1" aria-label="공격력 3관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate23" data-delta="1" aria-label="공격력 3관 1칸 증가">+1</button></div></div>
+                <b class="crit-color">치명타</b>
+                <div class="gate-cell"><input id="optGate01" data-step="1" aria-label="치명타 1관 남은 칸" inputmode="numeric" placeholder="0" value="18"><div class="gate-step"><button type="button" data-board-step="optGate01" data-delta="-1" aria-label="치명타 1관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate01" data-delta="1" aria-label="치명타 1관 1칸 증가">+1</button></div></div>
+                <div class="gate-cell"><input id="optGate02" data-step="1" aria-label="치명타 2관 남은 칸" inputmode="numeric" placeholder="0" value="110"><div class="gate-step"><button type="button" data-board-step="optGate02" data-delta="-1" aria-label="치명타 2관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate02" data-delta="1" aria-label="치명타 2관 1칸 증가">+1</button></div></div>
+                <div class="gate-cell"><input id="optGate03" data-step="1" aria-label="치명타 3관 남은 칸" inputmode="numeric" placeholder="0" value="146"><div class="gate-step"><button type="button" data-board-step="optGate03" data-delta="-1" aria-label="치명타 3관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate03" data-delta="1" aria-label="치명타 3관 1칸 증가">+1</button></div></div>
+                <b class="dmg-color">치피</b>
+                <div class="gate-cell"><input id="optGate11" data-step="1" aria-label="치피 1관 남은 칸" inputmode="numeric" placeholder="0" value="16"><div class="gate-step"><button type="button" data-board-step="optGate11" data-delta="-1" aria-label="치피 1관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate11" data-delta="1" aria-label="치피 1관 1칸 증가">+1</button></div></div>
+                <div class="gate-cell"><input id="optGate12" data-step="1" aria-label="치피 2관 남은 칸" inputmode="numeric" placeholder="0" value="110"><div class="gate-step"><button type="button" data-board-step="optGate12" data-delta="-1" aria-label="치피 2관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate12" data-delta="1" aria-label="치피 2관 1칸 증가">+1</button></div></div>
+                <div class="gate-cell"><input id="optGate13" data-step="1" aria-label="치피 3관 남은 칸" inputmode="numeric" placeholder="0" value="147"><div class="gate-step"><button type="button" data-board-step="optGate13" data-delta="-1" aria-label="치피 3관 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optGate13" data-delta="1" aria-label="치피 3관 1칸 증가">+1</button></div></div>
               </div>
               <div class="atkOnly">
                 <div class="gline"><b>길막 공보드</b><small class="hint">선행 비용 포함 · 선택</small></div>
                 <div class="gpair">
-                  <label>2관 · 총 8개씩<input aria-label="2관 길막 공보드" id="optBlocked2" inputmode="numeric" placeholder="0"></label>
-                  <label>3관 · 총 12개씩<input aria-label="3관 길막 공보드" id="optBlocked3" inputmode="numeric" placeholder="0"></label>
+                  <label>2관 · 총 8개씩<div class="gate-cell"><input aria-label="2관 길막 공보드" id="optBlocked2" data-step="1" inputmode="numeric" placeholder="0"><div class="gate-step"><button type="button" data-board-step="optBlocked2" data-delta="-1" aria-label="2관 길막 공보드 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optBlocked2" data-delta="1" aria-label="2관 길막 공보드 1칸 증가">+1</button></div></div></label>
+                  <label>3관 · 총 12개씩<div class="gate-cell"><input aria-label="3관 길막 공보드" id="optBlocked3" data-step="1" inputmode="numeric" placeholder="0"><div class="gate-step"><button type="button" data-board-step="optBlocked3" data-delta="-1" aria-label="3관 길막 공보드 1칸 감소">-1</button><button type="button" class="plus" data-board-step="optBlocked3" data-delta="1" aria-label="3관 길막 공보드 1칸 증가">+1</button></div></div></label>
                 </div>
                 <p class="hint">위 표에서 제외한 칸 중 회수할 수량만 입력하세요. 1칸마다 선행 칸 하나를 추가로 칠하며, 선행 칸의 피해 기여는 0으로 봅니다.</p>
               </div>
