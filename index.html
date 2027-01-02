@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build_calc.py | edit src/ | sha256=af19df0cb6f8065308a12793dc53ab5b4d0a1941065f7ffc146e244d02ff2131 -->
+<!-- build_calc.py | edit src/ | sha256=8b56dde79134a23c18e6f42dea6dbe6975a72a0d04d805284cc0883b8dc5bc44 -->
 <html lang="ko">
 <!--
 트릭컬 통합 계산기 (통합제미나이안 — PC 사이드바 + 모바일 스티키 탭 + 슬레이트 블루 단일 팔레트)
@@ -1831,6 +1831,7 @@
       }
       .context-title { font-size: 1.24rem; }
       .context-desc { font-size: .82rem; }
+      .context-desc[hidden] { display: none; }
 
       #tab-plan.active,
       #tab-review.active,
@@ -1909,9 +1910,9 @@
   <div class="mobile-nav-shell">
     <nav class="mobile-nav-inner" aria-label="모바일 계산기 메뉴">
       <div class="nav-groups" role="tablist" aria-label="대분류">
-        <button type="button" class="nav-group-btn" data-group="gacha" role="tab" aria-selected="false">뽑기 · 자원</button>
-        <button type="button" class="nav-group-btn" data-group="boss" role="tab" aria-selected="false">보스 · 전투</button>
-        <button type="button" class="nav-group-btn" data-group="analysis" role="tab" aria-selected="false">스탯 분석</button>
+        <button type="button" class="nav-group-btn" data-group="gacha" role="tab" aria-selected="false">픽업 · 증명서</button>
+        <button type="button" class="nav-group-btn" data-group="boss" role="tab" aria-selected="false">보스 · 침략</button>
+        <button type="button" class="nav-group-btn" data-group="analysis" role="tab" aria-selected="false">스탯 · 스킬</button>
       </div>
       <div class="nav-subbar" data-subbar="gacha" data-cols="2">
         <a class="nav-sub-btn" href="#pickup" data-view="pickup">사도 픽업</a>
@@ -1925,9 +1926,9 @@
         <a class="nav-sub-btn" href="#invasion" data-view="invasion">침략</a>
       </div>
       <div class="nav-subbar" data-subbar="analysis" data-cols="4">
-        <a class="nav-sub-btn" href="#sim" data-view="sim">치피·공방</a>
-        <a class="nav-sub-btn" href="#opt" data-view="opt">치명·치피</a>
-        <a class="nav-sub-btn" href="#gold" data-view="gold">황크 효율</a>
+        <a class="nav-sub-btn" href="#sim" data-view="sim">계수 그래프</a>
+        <a class="nav-sub-btn" href="#opt" data-view="opt">치치 배분</a>
+        <a class="nav-sub-btn" href="#gold" data-view="gold">황크 보드</a>
         <a class="nav-sub-btn" href="#skills" data-view="skills">스킬 도감</a>
       </div>
     </nav>
@@ -1945,12 +1946,12 @@
 
       <nav class="side-menu">
         <div class="side-group">
-          <h2>뽑기 · 자원</h2>
+          <h2>픽업 · 증명서</h2>
           <a class="side-link" href="#pickup" data-view="pickup">사도 픽업 계산기</a>
           <a class="side-link" href="#clone" data-view="clone">클론 팩토리 계산기</a>
         </div>
         <div class="side-group">
-          <h2>보스 · 전투</h2>
+          <h2>보스 · 침략</h2>
           <a class="side-link" href="#deepsea" data-view="deepsea">심해 대난투</a>
           <a class="side-link" href="#frontier" data-view="frontier">엘리아스 프론티어</a>
           <a class="side-link" href="#clash1" data-view="clash1">차원 대충돌 1.0</a>
@@ -1958,10 +1959,10 @@
           <a class="side-link" href="#invasion" data-view="invasion">침략</a>
         </div>
         <div class="side-group">
-          <h2>스탯 분석</h2>
-          <a class="side-link" href="#sim" data-view="sim">치피 · 공방 시뮬레이터</a>
-          <a class="side-link" href="#opt" data-view="opt">치명·치피 최적 배분 <span class="proto-tag">시범</span></a>
-          <a class="side-link" href="#gold" data-view="gold">황크 투자 효율 비교 <span class="proto-tag">시범</span></a>
+          <h2>스탯 · 스킬</h2>
+          <a class="side-link" href="#sim" data-view="sim">딜 계수 시뮬레이터</a>
+          <a class="side-link" href="#opt" data-view="opt">치치 배분 시뮬레이터 <span class="proto-tag">시범</span></a>
+          <a class="side-link" href="#gold" data-view="gold">황크 보드 시뮬레이터 <span class="proto-tag">시범</span></a>
           <a class="side-link" href="#skills" data-view="skills">사도 스킬 도감</a>
         </div>
       </nav>
@@ -1983,7 +1984,7 @@
       <noscript><p style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:0 0 12px;font-size:.86rem;">계산기를 사용하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
       <div class="context-bar">
         <div class="context-title-wrap">
-          <span class="context-cat" id="ctxCategory">뽑기 · 자원</span>
+          <span class="context-cat" id="ctxCategory">픽업 · 증명서</span>
           <h1 class="context-title">
             <span id="ctxTitle">사도 픽업 계산기</span>
             <span class="prototype-badge" id="ctxPrototype" hidden>프로토타입</span>
@@ -8766,17 +8767,17 @@
       "use strict";
 
       const VIEW_META = {
-        pickup:   { group: "gacha",    cat: "뽑기 · 자원", title: "사도 픽업 계산기",       desc: "목표 사도 수에 필요한 모집 횟수와 보유 자원 달성 확률을 계산합니다." },
-        clone:    { group: "gacha",    cat: "뽑기 · 자원", title: "클론 팩토리 계산기",     desc: "교단증명서 기댓값과 로테이션 내 목표 달성 확률을 계산합니다." },
-        deepsea:  { group: "boss",     cat: "보스 · 전투", title: "심해 대난투",            desc: "1-360m 해역과 성격 동굴의 적 스탯으로 딜 효율을 계산합니다." },
-        frontier: { group: "boss",     cat: "보스 · 전투", title: "엘리아스 프론티어",      desc: "로테이션 보스별 난이도·HP 바 1-6 스펙과 딜 효율을 비교합니다." },
-        clash1:   { group: "boss",     cat: "보스 · 전투", title: "차원 대충돌 1.0",        desc: "24지부터 중간 보스를 포함해 스탯·딜 효율을 조회합니다. 크레용사용·크르브르스는 30지까지 지원합니다." },
-        clash2:   { group: "boss",     cat: "보스 · 전투", title: "차원 대충돌 2.0",        desc: "보스별 1-24지 스탯과 HP 바 1-6 상세 수치를 조회합니다." },
-        invasion: { group: "boss",     cat: "보스 · 전투", title: "침략",                desc: "난이도와 스테이지별 몬스터 배치, 방어력과 치명 저항을 확인합니다." },
-        sim:      { group: "analysis", cat: "스탯 분석",   title: "치피 · 공방 시뮬레이터", desc: "공격·방어 스탯 대비 치명 배율 및 공방 딜 계수 곡선을 확인합니다." },
-        skills:   { group: "analysis", cat: "스탯 분석", title: "사도 스킬 도감", desc: "" },
-        opt:      { group: "analysis", cat: "스탯 분석",   title: "치명·치피 최적 배분", proto: true, desc: "황크·추가 스탯 배분 방향과 목표 스탯 변화에 따른 치명 기대 피해 증감을 1명·파티 기준으로 비교합니다." },
-        gold:     { group: "analysis", cat: "스탯 분석",   title: "황크 투자 효율 비교", proto: true, desc: "보유 황크로 공격력·치명·치피 투자 효율과 치치 투자 재검토 시점을 1명·파티 기준으로 비교합니다." },
+        pickup:   { group: "gacha",    cat: "픽업 · 증명서", title: "사도 픽업 계산기",       desc: "목표 사도 수에 필요한 모집 횟수와 보유 자원 달성 확률을 계산합니다." },
+        clone:    { group: "gacha",    cat: "픽업 · 증명서", title: "클론 팩토리 계산기",     desc: "교단증명서 기댓값과 로테이션 내 목표 달성 확률을 계산합니다." },
+        deepsea:  { group: "boss",     cat: "보스 · 침략",   title: "심해 대난투",            desc: "1-360m 해역과 성격 동굴의 적 스탯으로 딜 효율을 계산합니다." },
+        frontier: { group: "boss",     cat: "보스 · 침략",   title: "엘리아스 프론티어",      desc: "로테이션 보스별 난이도·HP 바 1-6 스펙과 딜 효율을 비교합니다." },
+        clash1:   { group: "boss",     cat: "보스 · 침략",   title: "차원 대충돌 1.0",        desc: "24지부터 중간 보스를 포함해 스탯·딜 효율을 조회합니다. 크레용사용·크르브르스는 30지까지 지원합니다." },
+        clash2:   { group: "boss",     cat: "보스 · 침략",   title: "차원 대충돌 2.0",        desc: "보스별 1-24지 스탯과 HP 바 1-6 상세 수치를 조회합니다." },
+        invasion: { group: "boss",     cat: "보스 · 침략",   title: "침략",                   desc: "난이도와 스테이지별 몬스터 배치, 방어력과 치명 저항을 확인합니다." },
+        sim:      { group: "analysis", cat: "스탯 · 스킬",   title: "딜 계수 시뮬레이터",     desc: "공격·방어 스탯 대비 치명 배율 및 공방 딜 계수 곡선을 확인합니다." },
+        skills:   { group: "analysis", cat: "스탯 · 스킬",   title: "사도 스킬 도감",         desc: "" },
+        opt:      { group: "analysis", cat: "스탯 · 스킬",   title: "치치 배분 시뮬레이터", proto: true, desc: "황크·추가 스탯 배분 방향과 목표 스탯 변화에 따른 치명 기대 피해 증감을 1명·파티 기준으로 비교합니다." },
+        gold:     { group: "analysis", cat: "스탯 · 스킬",   title: "황크 보드 시뮬레이터", proto: true, desc: "보유 황크로 공격력·치명·치피 투자 효율과 치치 투자 재검토 시점을 1명·파티 기준으로 비교합니다." },
       };
 
       const lastViewByGroup = { gacha: "pickup", boss: "deepsea", analysis: "sim" };
@@ -9013,12 +9014,12 @@
   const [id,name]=r.info,cap=15,state=chosen.get(id)||[10,10]
   chosen.set(id,state)
   const card=$('skCard')
-  card.innerHTML='<div class="card skHeader"><h2>'+esc(name)+'</h2><span class="sub-label">'+grade(r)+' · '+esc(r.info.slice(3).join(' · '))+'</span><small>강화 상한　기본 10 / A1-A3 11-13 / 떡상 14 / 풀떡상 15'+(r.aside?' · 어사이드 ['+esc(r.aside[0])+']':'')+'</small></div>'
+  card.innerHTML='<div class="card skHeader"><h2>'+esc(name)+'</h2><span class="sub-label">'+grade(r)+' · '+esc(r.info.slice(3).join(' · '))+'</span><small>강화 상한: 기본 10 / A1-A3 11-13 / 떡상 14 / 풀떡상 15'+(r.aside?' · 어사이드 ['+esc(r.aside[0])+']':'')+'</small></div>'
   ;[r.low,r.high].forEach((sk,i)=>{
    const [title,desc,rows]=sk,skKind=i?'고학년':'저학년'
    const box=document.createElement('div')
    box.className='card ability'
-   box.innerHTML='<div><b>'+skKind+'</b>　<strong>'+esc(title)+'</strong> '+(i&&r.cd?'<small>쿨타임 '+esc(r.cd)+'초</small>':'')+'</div><p class="sk-desc">'+(desc?fmtRich(desc):'설명 미수록')+'</p><div class="lvbar"><label>Lv. <input type="number" inputmode="numeric"></label><small></small></div><input type="range"><div class="ticks"></div><div class="values" aria-live="polite"></div>'
+   box.innerHTML='<div><b>'+skKind+'</b><strong>'+esc(title)+'</strong>'+(i&&r.cd?'<small>쿨타임 '+esc(r.cd)+'초</small>':'')+'</div><p class="sk-desc">'+(desc?fmtRich(desc):'설명 미수록')+'</p><div class="lvbar"><label>Lv. <input type="number" inputmode="numeric"></label><small></small></div><input type="range"><div class="ticks"></div><div class="values" aria-live="polite"></div>'
    card.append(box)
    const [num,slider]=box.querySelectorAll('input'),ticks=box.querySelector('.ticks')
    for(const el of [num,slider]){
